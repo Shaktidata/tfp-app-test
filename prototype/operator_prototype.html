@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- I3a TEST hosting layer (added by hosting/build_site.py; the approved source file is unchanged) -->
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#16171B">
+<link rel="icon" type="image/png" sizes="192x192" href="../icons/icon-192.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TFP TEST">
+<title>TEST · TFP บันทึกการผลิต / Production recording</title>
+<script>/* Theme before first paint: saved choice, otherwise the device setting */try{var t=localStorage.getItem('tfp-theme');if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='light'}</script>
+<!-- Fonts: Google Fonts for the prototype. For the offline PWA stage, replace this link with local @font-face files; only --font-ui and --font-num below need to change. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* TFP identity (sampled from tfpthailand.com): ink #07080A, graphite #16171B, deep graphite #0B0C0E, paper #F4F5F7, steel #B9BBC0, grey #8E9097.
+   Brand red #E3262F / logo red #FA0212 appear only in the official logo. In the UI, red means X (defect) and nothing else.
+   O = blue (Form 1 blue pen), X = red, ▲ = ink with dashed outline, shift = amber (Form 2 highlight). Apple HIG: 17pt body, 44pt targets, 8pt grid. */
+:root{--font-ui:Manrope,"Noto Sans Thai",system-ui,-apple-system,"Segoe UI",sans-serif;--font-num:"Barlow Condensed",Manrope,"Noto Sans Thai",sans-serif;--r-s:8px;--r-m:12px;--r-l:16px}
+:root,:root[data-theme=light]{color-scheme:light;--bg:#F4F5F7;--bar:#FFFFFF;--card:#FFFFFF;--card2:#EEEFF2;--line:#D4D5D8;--line2:#E4E5E8;--ink:#16171B;--sub:#5C5E66;--dis:#7C7E86;--disbg:#E4E5E8;
+ --o:#0A5FC2;--ono:#FFFFFF;--x:#C4161F;--onx:#FFFFFF;--xbg:#FCE9EA;--tri:#16171B;--pri:#16171B;--onpri:#FFFFFF;--prih:#2C2E34;--selbg:#E8E9EC;
+ --shbg:#FDEFD9;--sh:#8A4B00;--shln:#E0A458;--ok:#1F7A36;--warn:#7A4E00;--warnbg:#FFF4D1;--warnln:#E9C766;--focus:#0A5FC2;--scrim:rgba(7,8,10,.45);--shadow:0 1px 2px rgba(7,8,10,.06)}
+:root[data-theme=dark]{color-scheme:dark;--bg:#07080A;--bar:#0B0C0E;--card:#16171B;--card2:#1F2025;--line:#3A3C43;--line2:#26272C;--ink:#F4F5F7;--sub:#B9BBC0;--dis:#8E9097;--disbg:#1F2025;
+ --o:#5AA9FF;--ono:#07080A;--x:#FF5A61;--onx:#07080A;--xbg:#3A1215;--tri:#F4F5F7;--pri:#F4F5F7;--onpri:#07080A;--prih:#D4D5D8;--selbg:#26272C;
+ --shbg:#3A2606;--sh:#FFB45C;--shln:#7A4E14;--ok:#32D74B;--warn:#FFD60A;--warnbg:#2A2300;--warnln:#6B5A00;--focus:#5AA9FF;--scrim:rgba(0,0,0,.62);--shadow:none}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.45 var(--font-ui);overflow-x:clip;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:44px;border-radius:var(--r-m)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.en{display:block;font-size:13px;line-height:1.3;color:var(--sub);font-weight:500}.inl .en{display:inline;margin-left:6px}
+body.thonly .en{display:none!important}
+.wrap{max-width:1280px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-right)) 32px max(20px,env(safe-area-inset-left))}
+.card{background:var(--card);border:1px solid var(--line2);border-radius:var(--r-l);padding:20px;box-shadow:var(--shadow)}
+h1{font-size:28px;line-height:1.2;margin:0 0 6px;font-weight:700;letter-spacing:-.01em}h2{font-size:17px;line-height:1.3;margin:0 0 10px;font-weight:700}
+.btn{display:inline-flex;align-items:center;justify-content:center;flex-direction:column;padding:10px 16px;font-weight:600;background:var(--card2);color:var(--ink);border:1px solid transparent;transition:background-color .15s,border-color .15s}
+.btn:hover{background:var(--selbg)}.btn.primary{background:var(--pri);color:var(--onpri)}.btn.primary .en{color:inherit}.btn.primary:hover{background:var(--prih)}
+.btn[disabled],.btn[disabled]:hover{background:var(--disbg);color:var(--dis);cursor:not-allowed}.btn[disabled] .en{color:var(--dis)}
+.field{display:block;margin:0 0 16px}.field>span{display:block;font-weight:600;margin-bottom:6px}
+input[type=text],input[type=password],input[inputmode]{width:100%;min-height:52px;font-size:20px;padding:10px 14px;border-radius:var(--r-m);border:1px solid var(--line);background:var(--card);color:var(--ink)}
+input[inputmode],input[type=password]{font-family:var(--font-num);font-size:24px;letter-spacing:.03em}
+input:focus-visible{outline:3px solid var(--focus);outline-offset:1px;border-color:var(--focus)}
+.muted{color:var(--sub);font-size:15px}.tag{font-size:13px;color:var(--sub)}
+.hour,.shot,.sb .n,.sb .p span,.cmp b,.rec .t>b{font-family:var(--font-num);font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="i3a-test" role="note" style="background:var(--warnbg);color:var(--warn);border-bottom:1px solid var(--warnln);font:600 13px/1.3 var(--font-ui);text-align:center;padding:6px max(12px,env(safe-area-inset-right)) 6px max(12px,env(safe-area-inset-left))">TEST · ทดสอบ — ข้อมูลตัวอย่างเท่านั้น / Sample data only — not for factory use</div>
+<style>
+.top{position:relative;background:var(--bar);box-shadow:0 0 0 100vmax var(--bar),0 1px 0 100vmax var(--line2);clip-path:inset(0 -100vmax -1px);margin:0 0 20px;padding:10px 0 12px}
+.bar{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;min-height:48px}
+.logo{height:30px;width:auto;display:block}
+.apptitle{display:flex;flex-direction:column;line-height:1.15}.apptitle b{font-size:15px;font-weight:700}.apptitle .en{font-size:12px}
+.sp{flex:1 1 auto}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;font-size:14px;font-weight:600;border:1px solid transparent;white-space:nowrap;background:var(--card)}
+.pill .en{display:inline;color:inherit;font-weight:500}
+.pill.pend.alert{border-width:2px;font-weight:700}
+/* Form 1 preview (read-only) */
+.f1open{position:relative}.f1open h2{padding-right:150px}.f1open .btn{position:absolute;right:0;top:-4px}.f1open .btn{min-height:44px;padding:8px 14px;background:var(--card2);font-weight:600;font-size:15px}
+.f1back{background:var(--card2);font-weight:600;padding:8px 14px}
+.f1title{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:8px}.f1title h1{margin:0;font-size:22px}
+.seg{display:inline-flex;background:var(--card2);border-radius:var(--r-m);padding:3px;gap:2px}.seg button{min-height:40px;padding:6px 14px;font-weight:600;font-size:15px;color:var(--sub)}.seg button.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow),0 0 0 1px var(--line)}
+.f1sessions{display:flex;gap:8px;overflow-x:auto;padding:8px 0 2px}.chipbtn{white-space:nowrap;min-height:40px;padding:6px 12px;background:var(--card2);font-size:14px;border:2px solid transparent}.chipbtn.on{border-color:var(--ink);background:var(--card)}
+.f1info{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;font-size:15px;margin-top:12px;color:var(--sub)}.f1info b{color:var(--ink)}
+.f1paper{margin-top:12px;padding:12px}
+.f1scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:var(--r-s)}
+.f1t{border-collapse:collapse;table-layout:fixed;width:100%;min-width:calc(124px + 90 * 9px);font-family:var(--font-num);font-size:clamp(11px,0.95vw,15px)}
+.f1t th,.f1t td{border:1px solid var(--line2);padding:0;text-align:center;height:28px;overflow:hidden}
+.f1t th{background:var(--card2);color:var(--sub);font-weight:600}.f1t th.f1s{font-size:10px;font-weight:500;height:18px}
+.f1t .f1h{position:sticky;left:0;z-index:1;width:94px;background:var(--card);text-align:left;padding:0 6px;font-family:var(--font-ui);font-size:12px;white-space:nowrap}.f1t th.f1h{background:var(--card2)}
+.f1t .f1n{width:30px;font-family:var(--font-ui);font-size:12px}.f1t td.f1r{border-right:2px solid var(--line)}.f1t th.f1n,.f1t th.f1n .en{font-size:10px}.f1t sup{font-size:9px}
+.f1d{display:block;font-size:10px;color:var(--sub);line-height:1}
+.f1-wait{box-shadow:inset 0 -3px 0 var(--warnln)}.f1-fail{outline:2px dashed var(--warn);outline-offset:-2px}
+.f1k{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;background:var(--card)}
+.f1sign{display:flex;gap:8px 28px;flex-wrap:wrap;margin-top:10px;font-size:15px;color:var(--sub)}.f1sign b{color:var(--ink)}
+.f1legend{margin:12px 0}
+.f1under{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}.f1box h2{font-size:18px;margin:0 0 8px}
+.f1defs{max-height:320px;overflow:auto}
+.f1tot{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:8px}.f1tot span{background:var(--card2);border-radius:var(--r-m);padding:8px 10px;font-size:14px;color:var(--sub)}.f1tot b{display:block;font-family:var(--font-num);font-size:26px;color:var(--ink)}
+.f1hour{margin-top:12px}.f1hh{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:10px}.f1ht{font-family:var(--font-num);font-size:26px;font-weight:600}
+.f1setup{border:2px dashed var(--tri);border-radius:var(--r-m);padding:8px 12px;margin-bottom:10px;font-size:15px}
+.sb.f1x{background:var(--xbg);border-color:var(--x)}.pill.shift{background:var(--shbg);color:var(--sh);border-color:var(--shln)}.pill.sync{color:var(--ok);border-color:var(--line2)}.pill.pend{color:var(--warn);background:var(--warnbg);border-color:var(--warnln)}
+.theme{display:inline-flex;padding:2px;border-radius:10px;background:var(--card2);border:1px solid var(--line2)}
+.theme button{min-height:36px;padding:4px 10px;border-radius:8px;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--sub)}
+.theme button .en{display:inline;font-size:12px;color:inherit}.theme svg{width:16px;height:16px}
+.theme button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.signout{flex-direction:row;gap:8px;min-height:40px;padding:6px 12px;background:transparent;border:1px solid var(--line);color:var(--ink);text-align:left}
+.signout:hover{background:var(--card2)}.signout svg{width:18px;height:18px;flex:none}.signout .lbl{display:flex;flex-direction:column;line-height:1.15;font-size:14px}.signout .lbl .en{font-size:12px}
+@media(min-width:601px){.bar:has(.who) .signout{padding:10px 16px}.bar:has(.who) .signout .lbl{font-size:17px;line-height:1.45}.bar:has(.who) .signout .lbl .en{font-size:13px;line-height:1.3}}
+.facts{margin:0;padding:0 0 0 20px;display:grid;gap:8px;font-size:16px}.facts .en{font-size:13px}.facts .warnli{color:var(--warn);font-weight:600}.facts .warnli .en{color:inherit}
+.sess{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;padding-top:12px;margin-top:10px;border-top:1px solid var(--line2)}
+.who b{font-size:20px;font-weight:700}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}.tools .btn{min-width:108px}
+.setupbar{display:flex;align-items:center;gap:12px 16px;flex-wrap:wrap;background:var(--card);border:2px dashed var(--tri);border-radius:var(--r-l);padding:12px 16px;margin-bottom:16px}
+.setupbar b{flex:1 1 260px;font-size:18px}
+.grid{display:grid;gap:20px;grid-template-columns:minmax(0,1fr);align-items:start}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}}
+.now{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:14px}
+.now .hour{font-size:32px;font-weight:600;line-height:1}.now .shot{font-size:46px;font-weight:600;line-height:.95}
+.tiles{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.tile{background:var(--card2);border-radius:var(--r-l);padding:12px}.tile.paused{opacity:.4;pointer-events:none}
+.tile .side{font-family:var(--font-num);font-size:26px;font-weight:600;text-align:center;margin-bottom:8px;letter-spacing:.04em}
+.choice{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mk{min-height:104px;border:2px solid var(--line);background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:700;border-radius:var(--r-m);transition:background-color .12s,border-color .12s}
+.mk .g{font-family:var(--font-num);font-size:50px;line-height:1;font-weight:600}.mk .lb{font-size:15px}
+.mk.O .g{color:var(--o)}.mk.X .g{color:var(--x)}.mk.O:hover{border-color:var(--o)}.mk.X:hover{border-color:var(--x)}
+.mk.on.O{background:var(--o);border-color:var(--o)}.mk.on.X{background:var(--x);border-color:var(--x)}
+.mk.on.O .g,.mk.on.O .lb,.mk.on.O .en{color:var(--ono)}.mk.on.X .g,.mk.on.X .lb,.mk.on.X .en{color:var(--onx)}
+.defpick{margin-top:8px;min-height:52px;width:100%;background:var(--xbg);border:2px solid var(--x);text-align:left;padding:8px 12px}
+.save{width:100%;min-height:72px;margin-top:14px;font-size:20px}
+.last{margin-top:10px;text-align:center;color:var(--ok);font-weight:600;font-size:15px}.last .en{color:inherit}
+.strip{display:flex;flex-wrap:wrap;gap:6px}
+.sb{width:48px;border:1px solid var(--line);border-radius:var(--r-s);background:var(--card);padding:2px 0 0;font-size:12px;text-align:center;overflow:hidden}
+.sb .n{color:var(--sub);font-size:13px}.sb .p{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
+.sb .p span{font-size:19px;font-weight:600;line-height:26px}.sb .p span+span{border-left:1px solid var(--line)}
+.cO{color:var(--o)}.cX{color:var(--x)}.cT{color:var(--tri)}
+.sb.tri{display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--tri);border:2px dashed var(--tri);min-height:48px}
+.sb.ed{box-shadow:inset 0 -3px 0 var(--warn)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:14px;color:var(--sub)}
+.rec{list-style:none;margin:0;padding:0}
+.rec li{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line2)}.rec li:first-child{border-top:0}
+.rec .t{flex:1;font-size:15px}.rec .t>b{font-size:18px;font-weight:600}
+.badge{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--warnbg);color:var(--warn);border:1px solid var(--warnln);white-space:nowrap}
+.proto{margin-top:24px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--sub)}
+.proto button{background:var(--card);border:1px solid var(--line2);padding:6px 12px;font-size:13px;min-height:36px}
+</style>
+<div class="wrap" id="app"></div>
+
+<style>
+.scrim{position:fixed;inset:0;background:var(--scrim);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+@media(min-width:700px){.scrim{align-items:center}}
+.sheet{background:var(--card);color:var(--ink);width:min(680px,100%);max-height:90vh;overflow:auto;border-radius:20px 20px 0 0;border:1px solid var(--line2);padding:20px max(20px,env(safe-area-inset-left)) calc(20px + env(safe-area-inset-bottom));box-shadow:0 24px 64px rgba(0,0,0,.28)}
+@media(min-width:700px){.sheet{border-radius:var(--r-l);padding:24px}}
+.sheet .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}.sheet .hd h2{margin:0;font-size:22px}
+.close{min-width:96px;background:var(--card2);font-weight:600}
+.dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(min-width:600px){.dgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.dgrid .btn{min-height:68px;background:var(--card2);border:2px solid transparent;font-size:18px}.dgrid .btn:hover{border-color:var(--x)}.dgrid .btn.sel{border-color:var(--x);background:var(--xbg)}
+.sidehd{display:inline-block;padding:3px 12px;border-radius:var(--r-s);background:var(--x);color:var(--onx);font-family:var(--font-num);font-weight:600;font-size:22px;margin-right:10px;vertical-align:middle}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.pickl{display:grid;gap:8px}.pickl .btn{position:relative;align-items:flex-start;text-align:left;border:2px solid var(--line2);min-height:60px;background:var(--card);padding-right:40px}
+.pickl .btn:hover{border-color:var(--line)}
+.pickl .btn.inuse{border-style:dashed;background:var(--card2);color:var(--dis)}.pickl .btn.inuse .tag,.pickl .btn.inuse .en{color:var(--dis)}
+.pickl .btn.sel{border-color:var(--pri);background:var(--selbg)}
+.pickl .btn.sel::after{content:"✓";position:absolute;right:14px;top:50%;transform:translateY(-50%);font-weight:700;font-size:18px}
+.pickl.sh .btn.sel{border-color:var(--sh);background:var(--shbg);color:var(--sh)}.pickl.sh .btn.sel .en{color:var(--sh)}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;font-size:17px;margin:12px 0;align-items:baseline}.cmp b{text-align:right;font-size:21px;font-weight:600}
+.diff{padding:12px 14px;border-radius:var(--r-m);background:var(--warnbg);color:var(--warn);font-weight:600;border:1px solid var(--warnln)}.diff .en{color:inherit}
+.diff.ok{background:transparent;color:var(--ok);padding:0;border:0}
+</style>
+<div id="sheet"></div>
+<script src="storage.js"></script>
+<script src="sync.js"></script>
+<script src="transport_gas.js"></script>
+<style>
+/* Phones (≤600px). Desktop and tablet rules above are unchanged; everything here only applies on narrow screens. */
+@media (max-width:600px){
+ body{font-size:16px}
+ .wrap{padding:0 max(12px,env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+ .top{padding:6px 0 10px;margin-bottom:12px}
+ .bar{gap:8px 10px;min-height:44px}
+ .logo{height:26px}
+ .apptitle b{font-size:14px}.apptitle .en{font-size:11px}
+ .bar .signout{order:1}
+ .bar:has(.pill)::after,.bar:has(.who)::after{content:"";flex-basis:100%;order:2;height:0}
+ .bar .pill,.bar .who{order:3}.bar .theme{order:4;margin-left:auto}
+ .signout{min-height:44px;padding:6px 10px}.signout .lbl .en{display:none}
+ .theme button{min-height:40px;min-width:44px;justify-content:center;padding:4px 8px}.theme button .th,.theme button .en{display:none}
+ .pill{font-size:13px;padding:4px 10px}.pill.pend.alert{white-space:normal}
+ .f1t{min-width:calc(124px + 90 * 18px);font-size:15px}.f1open h2{padding-right:0}.f1open .btn{position:static;margin:0 0 10px}.f1title h1{font-size:19px}.f1info{font-size:14px;gap:4px 12px}.f1open .btn{font-size:14px;padding:6px 10px}.pill.sync .en,.pill.pend .en{display:none}
+ .sess{margin-top:8px;padding-top:10px;gap:10px}
+ .who b{font-size:18px}.who .muted{font-size:14px}
+ .tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;margin-left:0;gap:6px}
+ .tools .btn{min-width:0;min-height:56px;padding:6px 4px;font-size:15px}
+ .setupbar{flex-direction:column;align-items:stretch;gap:10px;padding:12px;margin-bottom:12px}.setupbar b{flex:none;font-size:16px}.setupbar .btn{min-height:52px}
+ .grid{gap:12px}
+ .card{padding:14px;border-radius:14px}
+ h1{font-size:24px}
+ .now{margin-bottom:10px}.now .hour{font-size:26px}.now .shot{font-size:40px}
+ .tiles{gap:8px}.tile{padding:8px;border-radius:14px}.tile .side{font-size:22px;margin-bottom:6px}
+ .choice{gap:6px}
+ .mk{min-height:112px}.mk .g{font-size:50px}.mk .lb{font-size:15px}.mk .en{font-size:12px}
+ .defpick{min-height:56px;padding:8px 10px}
+ .save[data-a=save]:not([disabled]){position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:3;min-height:68px;box-shadow:0 8px 24px rgba(0,0,0,.22)}
+ .strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:5px}
+ .sb{width:auto}.sb .p span{font-size:17px;line-height:24px}
+ .legend{gap:6px 14px;font-size:13px}
+ .rec li{padding:9px 0;flex-wrap:wrap;gap:6px 10px}.rec .t{font-size:14px}.rec .t>b{font-size:16px}
+ .rec li:nth-child(n+6){display:none}
+ .proto{font-size:12px}
+ .sheet{padding:16px max(16px,env(safe-area-inset-left)) calc(16px + env(safe-area-inset-bottom));max-height:92dvh}
+ .sheet .hd{margin-bottom:12px}.sheet .hd h2{font-size:19px}
+ .close{min-width:76px}
+ .sidehd{font-size:18px;padding:2px 10px}
+ .dgrid{gap:6px}.dgrid .btn{min-height:60px;font-size:16px;padding:8px}
+ .cmp{font-size:15px;gap:4px 12px}.cmp b{font-size:19px}
+ .facts{font-size:15px}
+ .row2 .btn{min-height:52px}
+ .sheet .save{position:sticky;bottom:0;box-shadow:0 -10px 16px var(--card)}
+ .pickl .btn{min-height:56px}
+}
+@media (max-width:360px){.mk{min-height:100px}.mk .g{font-size:44px}.tools .btn{font-size:14px}.apptitle .en{display:none}}
+</style>
+
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const L=(th,en)=>`<span class="th">${th}</span><span class="en">${en}</span>`;
+const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
+const pad=n=>String(n).padStart(2,'0');
+const hm=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
+const hourLbl=h=>pad(h)+'.00–'+pad((h+1)%24)+'.00';
+const MACH=[{id:'900T',dept:'PD 1.1'},{id:'1200T',dept:'PD 1.1'},{id:'1300T',dept:'PD 1.2',inUse:'Wichai P.'},{id:'1600T',dept:'PD 2.1'}];
+const mach=id=>MACH.find(m=>m.id===id);
+const MOULDS=[{id:'M-5810',no:'5-G3-00858, 859',name:'5810 RR/RL'},{id:'M-680A',no:'5-G1-0001869',name:'680A RR/RL'},{id:'M-7720',no:'5-G2-00412, 413',name:'7720 RR/RL'}];
+const SHIFTS={s1:['กะ 1','Shift 1'],s2:['กะ 2','Shift 2']};
+const DEF=[['weld','Weld line','Weld line'],['silver','Silver','Silver streaks'],['stain','คราบ','Stains'],['black','เม็ดดำ','Black specks'],['colour','เม็ดสี','Colour specks'],['short','ฉีดไม่เต็ม','Short shot'],['fibre','เส้นใย','Fibre marks'],['scratch','รอยขีดข่วน','Scratches'],['sink','ยุบ/คลื่น','Sink / wave'],['crack','แตก/งัดขาว','Crack / stress white'],['trim','ตัดเข้าเนื้อ','Over-trimmed'],['nutthru','น็อตทะลุ','Nut pushed through'],['nutmiss','น็อตไม่ครบ','Nut missing'],['other','อื่นๆ','Others']];
+const defName=(d,o)=>{const x=DEF.find(r=>r[0]===d);return x?(x[1]+(d==='other'&&o?': '+esc(o):'')):''};
+const USERS={'1024':{pin:'1234',name:'Pornthip S.'},'2051':{pin:'1234',name:'Somchai K.'}};
+const opName=id=>USERS[id]?USERS[id].name:id;
+const KEY='tfp-operator-proto-2';
+const mould=id=>MOULDS.find(m=>m.id===id)||MOULDS[0];
+
+function sample(){
+  const now=Date.now(),start=now-85*60000;let seed=11;const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280};
+  const sess={id:uid(),by:'1024',dept:'PD 1.1',machine:'1200T',mould:'M-5810',shift:'s1',startCounter:15230,startedAt:start,v:1,st:'synced'};
+  const meta={sid:sess.id,machine:sess.machine,mould:sess.mould,shift:sess.shift,v:1};
+  const ev=[{id:uid(),type:'setup',t:start,end:start+14*60000,trial:8,by:'1024',st:'synced',...meta}];
+  const piece=()=>rnd()<0.06?{r:'X',d:DEF[Math.floor(rnd()*9)][0]}:{r:'O'};
+  for(let t=start+15*60000;t<now-90000;t+=86400)ev.push({id:uid(),type:'shot',t,rr:piece(),rl:piece(),by:'1024',st:'synced',edits:[],...meta});
+  return {v:1,thOnly:false,user:null,sess,ev,hist:[],counters:[{t:start,val:15230,kind:'start',v:1,st:'synced'}],closed:[],next:null};
+}
+/* Device storage: IndexedDB via storage.js (records saved individually). The old localStorage block is only read once for
+   migration and then left untouched as a backup. S is the in-memory copy used for display; persist() writes changed records. */
+let S=null,view='login',draft={rr:{r:'O'},rl:{r:'O'}},online=true,lastMsg='';
+/* I2a: a device set up for the factory (meta 'device': id, key, receiver address) runs in production mode and syncs through
+   transport_gas.js; any other device keeps the prototype behaviour and the simulated store (sync.js). */
+let DEVICE=null,PROD=false,TOKENS={},deviceProblem=null;
+/* I2c (plan §3, §4, §7): server sign-in, shift tokens and the server clock — production mode only.
+   TOKS = meta 'tokens' {list:[{id, secret, op, recordFrom, recordUntil, submitUntil}], cur}. A secret is kept until its own
+   submitUntil has passed, then removed (ID and times kept as history). CLOCK = meta 'clock' {offset} (last known server − device). */
+let TOKS={list:[],cur:null},CLOCK={offset:0,known:false},clockRef=null,signinBusy=false;
+const empty=()=>({v:1,thOnly:false,user:null,sess:null,ev:[],hist:[],counters:[],closed:[],next:null});
+let ready=false,fatal=null,storageErr=null,saveTok=0;
+const lastSaved=new Map();let writeChain=Promise.resolve();
+const SYNC_FIELDS=['st','attempts','lastError','lastAttemptAt','syncedV','heldAt','resolvedBy','resolvedAt'];
+const syncOf=o=>{const r={st:o.st||'pending'};['attempts','lastError','lastAttemptAt','syncedV','heldAt','resolvedBy','resolvedAt'].forEach(k=>{if(o[k]!=null)r[k]=o[k]});return r};
+const ctrRec=(sid,c,s)=>({id:`ctr|${sid}|${c.t}|${c.kind}|${c.val}`,type:'counter',sid,t:c.t,val:c.val,kind:c.kind,machine:s.machine,mould:s.mould,shift:s.shift,dept:s.dept,by:s.by,v:c.v||1,...(c.tok?{tok:c.tok}:{}),...(c.tokEnd?{tokEnd:c.tokEnd}:{}),...syncOf(c)});
+function toRecords(){
+  const sess={};S.closed.forEach(c=>sess[c.id]=c);if(S.sess)sess[S.sess.id]=S.sess;
+  const entries=[...S.hist,...S.ev].map(e=>{const r={...e};if(!r.dept&&sess[r.sid])r.dept=sess[r.sid].dept;return r});
+  const sessions=[];
+  for(const c of S.closed){const {counters,...rest}=c;sessions.push({...rest,status:'closed'});(counters||[]).forEach(x=>entries.push(ctrRec(c.id,x,c)))}
+  if(S.sess){sessions.push({...S.sess,status:'open'});(S.counters||[]).forEach(x=>entries.push(ctrRec(S.sess.id,x,S.sess)))}
+  return {entries,sessions,meta:[{key:'state',user:S.user??null,next:S.next??null,thOnly:!!S.thOnly}]};
+}
+function fromRecords(d){
+  const st=d.meta.state||{},strip=({status,...r})=>r;
+  const fix=o=>{if(o.st==='syncing')o.st='pending';return o};
+  d.entries.forEach(fix);d.sessions.forEach(fix);
+  const pick=c=>{const o={t:c.t,val:c.val,kind:c.kind,v:c.v||1};['tok','tokEnd',...SYNC_FIELDS].forEach(k=>{if(c[k]!=null)o[k]=c[k]});return o};
+  const open=d.sessions.filter(x=>x.status==='open').sort((a,b)=>(b.startedAt||0)-(a.startedAt||0))[0]||null;
+  const ctrs=d.entries.filter(e=>e.type==='counter').sort((a,b)=>a.t-b.t);
+  const S2={v:1,thOnly:!!st.thOnly,user:st.user??null,sess:open?strip(open):null,ev:[],hist:[],counters:[],closed:[],next:st.next??null};
+  d.entries.filter(e=>e.type!=='counter').sort((a,b)=>a.t-b.t).forEach(e=>(open&&e.sid===open.id?S2.ev:S2.hist).push(e));
+  if(open)S2.counters=ctrs.filter(c=>c.sid===open.id).map(pick);
+  S2.closed=d.sessions.filter(x=>x.status==='closed').sort((a,b)=>(a.closedAt||0)-(b.closedAt||0)).map(x=>({...strip(x),counters:ctrs.filter(c=>c.sid===x.id).map(pick)}));
+  return S2;
+}
+const markAllSaved=()=>{const r=toRecords();lastSaved.clear();r.entries.forEach(x=>lastSaved.set('e:'+x.id,JSON.stringify(x)));r.sessions.forEach(x=>lastSaved.set('s:'+x.id,JSON.stringify(x)));r.meta.forEach(x=>lastSaved.set('m:'+x.key,JSON.stringify(x)))};
+/* Writes only the records that changed, in order, one all-or-nothing transaction each. Resolves true once the browser
+   confirms the save, false if it failed (the data stays in memory and is retried with the next save). */
+function persist(){
+  if(!ready||!S)return Promise.resolve(false);
+  const r=toRecords(),ch={entries:[],sessions:[],meta:[]},marks=[];
+  for(const [k,list,pre,key] of [['entries',r.entries,'e:','id'],['sessions',r.sessions,'s:','id'],['meta',r.meta,'m:','key']])
+    for(const x of list){const id=pre+x[key],j=JSON.stringify(x);if(lastSaved.get(id)!==j){ch[k].push(x);marks.push([id,j])}}
+  if(!marks.length)return writeChain.then(()=>!storageErr);
+  const p=writeChain.then(()=>TFPStore.write(ch)).then(()=>{marks.forEach(([i,j])=>lastSaved.set(i,j));if(storageErr){storageErr=null;render()}return true},err=>{storageErr=err||new Error('save failed');render();return false});
+  writeChain=p.then(()=>{},()=>{});return p;
+}
+/* Every individual entry stays on this device. S.ev = entries of the open session; S.hist = entries of closed sessions
+   (kept with their own session id, machine, mould, shift and operator). Sync sends ALL pending entries from both lists. */
+const allEntries=()=>[...S.hist,...S.ev];
+const stamp=e=>Object.assign(e,{sid:S.sess.id,machine:S.sess.machine,mould:S.sess.mould,dept:S.sess.dept,shift:S.sess.shift,v:1},tokOf());
+function archiveSession(){if(S.ev.length){S.hist.push(...S.ev);S.ev=[]}}
+/* Synchronisation (Stage B). Sends every unsynced record — production entries, setup events, counter readings and sessions —
+   through TFPTransport (sync.js; simulated central store for now). Rules:
+   - only records already confirmed saved on this device are sent (local save always first);
+   - status: pending → syncing → synced only when the store confirms that exact key + version; otherwise back to pending,
+     and 'failed' after 3 failed attempts for that record (still retried);
+   - production data is never changed or deleted by sync; only the sync fields (st, attempts, lastError, lastAttemptAt, syncedV);
+   - retries 10 s, 30 s, 2 min, then every 5 min while the app is open; also immediately after a save or when the connection returns. */
+const RETRY_MS=[10000,30000,120000,300000];
+window.TFP_TEST=Object.assign(window.TFP_TEST||{},{failNext:null});
+const TT=()=>window.TFP_TEST;
+let syncBusy=false,syncAgain=false,failStreak=0,retryTimer=null;const syncLog=[];
+const isUnsynced=st=>(st||'pending')!=='synced';
+function syncTargets(){
+  const r=toRecords(),memE=new Map(allEntries().map(e=>[e.id,e])),memC=new Map(),memS=new Map();
+  const addC=(sid,list,s0)=>(list||[]).forEach(c=>memC.set(ctrRec(sid,c,s0).id,c));
+  S.closed.forEach(c=>{addC(c.id,c.counters,c);memS.set(c.id,c)});if(S.sess){addC(S.sess.id,S.counters,S.sess);memS.set(S.sess.id,S.sess)}
+  const out=[];
+  for(const x of r.entries){const isC=x.type==='counter';out.push({kind:isC?'counter':'entry',key:x.id,saveKey:'e:'+x.id,rec:x,obj:isC?memC.get(x.id):memE.get(x.id)})}
+  for(const x of r.sessions)out.push({kind:'session',key:'session:'+x.id,saveKey:'s:'+x.id,rec:x,obj:memS.get(x.id)});
+  return out;
+}
+const syncData=rec=>{const d={...rec};SYNC_FIELDS.forEach(k=>delete d[k]);delete d.tok;delete d.tokEnd;return d};
+function scheduleRetry(){clearTimeout(retryTimer);const ms=RETRY_MS[Math.min(failStreak,RETRY_MS.length)-1]*(TT().retryScale||1);TT().nextRetryMs=ms;retryTimer=setTimeout(()=>{retryTimer=null;sync('retry')},ms)}
+async function sync(reason){
+  if(!ready||!S||!online)return;
+  if(syncBusy){syncAgain=true;return}
+  syncBusy=true;syncAgain=false;let failed=false,sent=false;
+  try{
+    await persist();
+    if(PROD){if(holdPastDeadline()){await persist();render()}await pruneSecrets()}
+    const targets=syncTargets().filter(t=>t.obj&&isUnsynced(t.rec.st)&&t.rec.st!=='syncing'&&t.rec.st!=='held'&&(!TFPTransport.requiresToken||t.rec.tok)&&lastSaved.get(t.saveKey)===JSON.stringify(t.rec));
+    if(!targets.length)return;
+    sent=true;
+    const batch=targets.map(t=>{const b={kind:t.kind,key:t.key,v:t.rec.v||1,data:syncData(t.rec)};if(t.rec.tok)b.shift=t.rec.tok;if(t.rec.tokEnd)b.shiftEnd=t.rec.tokEnd;return b});
+    const now=Date.now();targets.forEach(t=>{t.obj.st='syncing';t.obj.lastAttemptAt=now});persist();render();
+    let acks=[],err=null;
+    try{acks=await TFPTransport.send(batch,{isOnline:()=>online})}catch(e){err=e}
+    const ackSet=new Set((acks||[]).map(a=>a.key+'@'+a.v));let confirmed=0;
+    const rej=new Map(((acks&&acks.rejected)||[]).map(r=>[r.key+'@'+r.v,r]));if(!err&&acks&&acks.error)err=new Error(acks.error);
+    const unauth=!!(err&&err.code==='unauthorised');if(unauth)deviceProblem='unauthorised';else if(!err)deviceProblem=null;
+    targets.forEach((t,i)=>{const o=t.obj,b=batch[i];
+      if(o.st!=='syncing')return;                       // changed while sending: already pending again
+      if((o.v||1)!==b.v){o.st='pending';return}
+      if(ackSet.has(b.key+'@'+b.v)){o.st='synced';o.syncedV=b.v;o.attempts=0;delete o.lastError;confirmed++}
+      else{const r=rej.get(b.key+'@'+b.v);o.attempts=(o.attempts||0)+1;
+        if(r&&r.temp===false){o.st='held';o.heldAt=now;o.lastError=String(r.error)}
+        else{o.lastError=String(r?r.error:(err&&err.message||'not confirmed'));o.st=o.attempts>=3?'failed':'pending'}}});
+    failed=!!err||batch.some(b=>!ackSet.has(b.key+'@'+b.v)&&!(rej.get(b.key+'@'+b.v)&&rej.get(b.key+'@'+b.v).temp===false));
+    syncLog.push({at:Date.now(),n:batch.length,ok:!failed,reason:reason||''});
+    if(failed&&unauth){failStreak++;clearTimeout(retryTimer);retryTimer=null;TT().nextRetryMs=null}
+    else if(failed){failStreak++;scheduleRetry()}else{failStreak=0;clearTimeout(retryTimer);retryTimer=null;TT().nextRetryMs=null}
+    persist();render();
+  }finally{syncBusy=false}
+  if(sent&&!failed&&online&&(syncAgain||syncTargets().some(t=>t.obj&&isUnsynced(t.rec.st))))sync('follow-up');
+}
+addEventListener('online',()=>sync('connection'));
+addEventListener('hashchange',()=>{if(ready&&location.hash==='#setup'){view='device';render()}});
+const syncFailed=()=>failStreak>=3||allEntries().some(e=>e.st==='failed')||(S.sess&&S.sess.st==='failed')||S.closed.some(c=>c.st==='failed')||[...S.counters,...S.closed.flatMap(c=>c.counters||[])].some(c=>c.st==='failed');
+function syncWarn(){const u=allEntries().filter(e=>isUnsynced(e.st));if(!u.length)return null;
+  if(u.length>=(TT().warnCount||500))return 'count';
+  return Date.now()-Math.min(...u.map(e=>e.t))>=(TT().warnAgeMs||2*3600000)?'age':null}
+
+/* ===== I2c: shift tokens, 14 h guard, deadlines, clock (production mode only; prototype mode is unchanged) ===== */
+function curTok(){if(!PROD||!TOKS.cur||!S||!S.user)return null;return TOKS.list.find(t=>t.id===TOKS.cur&&t.op===S.user)||null}
+function tokOf(){const t=curTok();return t?{tok:t.id}:{}}
+function endTok(o){const t=curTok();if(t&&o.tok&&t.id!==o.tok)o.tokEnd=t.id;return o}      // token current when the record is ended
+const correctedNow=()=>clockRef?clockRef.server+(performance.now()-clockRef.perf):Date.now()+(CLOCK.offset||0);
+const devOffset=()=>correctedNow()-Date.now();
+function clockState(){if(!PROD||!CLOCK.known)return {band:'ok',min:0,jump:false};const o=devOffset(),a=Math.abs(o),min=Math.round(a/60000);
+  const t=curTok(),ref=t&&typeof t.offsetAtSignin==='number'?t.offsetAtSignin:null;   // clock moved since this sign-in (plan §4)
+  return {band:a<=120000?'ok':a<=300000?'warn':'block',min,jump:ref!=null&&Math.abs(o-ref)>120000}}
+function guard(){if(!PROD)return null;const t=curTok();if(!t)return 'signin';if(correctedNow()>t.recordUntil)return 'expired';if(clockState().band==='block')return 'clock';return null}
+function onServerTime(st){clockRef={server:st,perf:performance.now(),offset:st-Date.now()};CLOCK={offset:clockRef.offset,known:true};
+  TFPStore.write({meta:[{key:'clock',offset:CLOCK.offset,at:Date.now()}]}).catch(()=>{})}
+const saveTokens=()=>TFPStore.write({meta:[{key:'tokens',list:TOKS.list,cur:TOKS.cur}]});
+const tokById=id=>TOKS.list.find(t=>t.id===id);
+function deadlineOf(rec){const ts=[rec.tok,rec.tokEnd].filter(Boolean).map(tokById);if(!ts.length||ts.some(t=>!t))return null;return Math.min(...ts.map(t=>t.submitUntil))}
+/* A record still unsynced after its earliest token's submitUntil can no longer be accepted by the receiver: it is held
+   (kept unchanged, exported for admin import). Only sync fields change. */
+function holdPastDeadline(){if(!PROD)return 0;const now=correctedNow();let n=0;
+  syncTargets().forEach(t=>{if(!t.obj||!isUnsynced(t.rec.st)||t.rec.st==='held'||t.rec.st==='syncing'||!t.rec.tok)return;const dl=deadlineOf(t.rec);
+    if(dl!=null&&now>dl){t.obj.st='held';t.obj.heldAt=Date.now();t.obj.lastError='submission deadline passed (72 h after the recording window) — export for admin import';n++}});
+  return n}
+function pruneSecrets(){if(!PROD)return Promise.resolve();const now=correctedNow();let ch=false;
+  TOKS.list.forEach(t=>{if(t.secret&&now>t.submitUntil){delete t.secret;delete TOKENS[t.id];ch=true}});return ch?saveTokens().catch(()=>{}):Promise.resolve()}
+function deadlineSoon(){if(!PROD)return false;const now=correctedNow();
+  return syncTargets().some(t=>t.obj&&isUnsynced(t.rec.st)&&t.rec.st!=='held'&&t.rec.tok&&(d=>d!=null&&d-now<24*3600000)(deadlineOf(t.rec)))}
+function guardBanner(){if(!PROD)return '';const g=guard(),c=clockState(),out=[];
+  const box=(txt,btn)=>`<div class="diff" role="alert" style="margin-bottom:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span style="flex:1 1 300px">⚠ ${txt}</span>${btn||''}</div>`;
+  const again=`<button class="btn" data-a="resign">${L('เข้าสู่ระบบอีกครั้ง','Sign in again')}</button>`;
+  if(g==='expired')out.push(box(L('หมดเวลาบันทึก 14 ชั่วโมงของการเข้าสู่ระบบนี้ — เข้าสู่ระบบอีกครั้งเพื่อบันทึกต่อ หรือใช้กระดาษ Form 1 / Form 2 (จบการตั้งเครื่องและปิดชุดยังทำได้)','Your 14-hour recording window has ended. Sign in again to keep recording, or use paper Form 1 / Form 2. You can still end a setup or close the session.'),again));
+  else if(g==='signin')out.push(box(L('ต้องเข้าสู่ระบบกับเซิร์ฟเวอร์ก่อนบันทึก','Sign in with the server before recording.'),again));
+  if(c.band==='block')out.push(box(L('นาฬิกาเครื่องคลาดเคลื่อน '+c.min+' นาที — แก้นาฬิกาหรือใช้กระดาษ Form 1 / Form 2','The device clock is wrong by '+c.min+' min. Fix the clock or use paper Form 1 / Form 2.')));
+  else if(c.band==='warn')out.push(box(L('นาฬิกาเครื่องต่างจากเซิร์ฟเวอร์ '+c.min+' นาที — แจ้งหัวหน้างาน','The device clock differs from the server by '+c.min+' min. Tell your supervisor.')));
+  if(c.jump)out.push(box(L('นาฬิกาเครื่องถูกเปลี่ยนหลังเข้าสู่ระบบ — แจ้งหัวหน้างาน','The device clock was changed after sign-in. Tell your supervisor.')));
+  return out.join('')}
+const guardMsg=g=>'⚠ '+(g==='expired'?L('หมดเวลาบันทึก — เข้าสู่ระบบอีกครั้ง หรือใช้กระดาษ','Recording window ended — sign in again or use paper'):g==='clock'?L('นาฬิกาเครื่องคลาดเคลื่อน — ใช้กระดาษ','Device clock is wrong — use paper'):L('ต้องเข้าสู่ระบบกับเซิร์ฟเวอร์','Sign in with the server first'));
+
+const THEME_KEY='tfp-theme';
+const sysTheme=()=>{try{return matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch(e){return 'light'}};
+const savedTheme=()=>{try{const v=localStorage.getItem(THEME_KEY);return v==='light'||v==='dark'?v:null}catch(e){return null}};
+function applyTheme(t){document.documentElement.dataset.theme=t;document.querySelectorAll('[data-a="theme"]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===t)))}
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(!savedTheme())applyTheme(sysTheme())})}catch(e){}
+const SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+const MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
+const DOOR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5"/><path d="M5 12h11"/></svg>';
+const signBtn=a=>`<button class="btn signout" data-a="${a}" aria-label="ออกจากระบบ / Sign out">${DOOR}<span class="lbl">${L('ออกจากระบบ','Sign out')}</span></button>`;
+const themeSw=()=>{const t=document.documentElement.dataset.theme||'light';return `<div class="theme" role="group" aria-label="ธีม / Theme"><button data-a="theme" data-v="light" aria-label="สว่าง / Light" aria-pressed="${t==='light'}">${SUN}<span class="th">สว่าง</span><span class="en">Light</span></button><button data-a="theme" data-v="dark" aria-label="มืด / Dark" aria-pressed="${t==='dark'}">${MOON}<span class="th">มืด</span><span class="en">Dark</span></button></div>`};
+const bar=(extra='')=>`<div class="bar"><img class="logo" src="../assets/tfp-logo.png" alt="TFP"><div class="apptitle"><b>บันทึกการผลิต</b><span class="en">Production recording</span></div><span class="sp"></span>${extra}${themeSw()}</div>`;
+const shots=()=>S.ev.filter(e=>e.type==='shot').sort((a,b)=>a.t-b.t);
+function numbered(){const out=[],cnt={};for(const s of shots()){const d=new Date(s.t),k=d.toDateString()+d.getHours();cnt[k]=(cnt[k]||0)+1;out.push({...s,n:cnt[k],h:d.getHours(),k})}return out}
+const activeSetup=()=>S.ev.find(e=>e.type==='setup'&&!e.end);
+const pending=()=>allEntries().filter(e=>isUnsynced(e.st)).length;
+
+const heldTargets=()=>syncTargets().filter(t=>t.obj&&t.rec.st==='held');
+const localOnly=()=>PROD&&TFPTransport.requiresToken?syncTargets().filter(t=>t.obj&&isUnsynced(t.rec.st)&&t.rec.st!=='held'&&!t.rec.tok).length:0;
+function syncPill(p){const f=syncFailed(),w=syncWarn(),hn=heldTargets().length,lo=localOnly();
+  const extra=(hn?` · ${L('พักไว้ '+hn+' รายการ',hn+' held')}`:'')+(lo?` · ${L('เฉพาะในเครื่อง '+lo,lo+' local only')}`:'')+(deadlineSoon()?` · ⚠ ${L('ใกล้หมดเวลาส่ง (< 24 ชม.)','sync deadline in under 24 h')}`:'');
+  if(extra)return `<span class="pill pend alert" title="Held records need a supervisor">● ${p} ${L('รอส่ง','waiting to sync')}${extra}</span>`;
+  if(!p&&!f)return `<span class="pill sync">✓ ${L('ส่งแล้ว','All synced')}</span>`;
+  const st=f?` · ${L('ส่งไม่สำเร็จ','sync failed')}`:failStreak>0?` · ${L('กำลังลองใหม่','retrying')}`:'';
+  const wt=w==='count'?` · ⚠ ${L('ค้างส่ง 500+ รายการ','500+ unsynced')}`:w==='age'?` · ⚠ ${L('ค้างส่งเกิน 2 ชม.','oldest over 2 h')}`:'';
+  return `<span class="pill pend${f||w?' alert':''}" title="${f?'Sync failed — retrying automatically':''}">● ${p} ${L('รอส่ง','waiting to sync')}${st}${wt}</span>`}
+const vLoading=()=>`<div class="card" style="max-width:460px;margin:12vh auto 0;text-align:center"><h2 style="margin:0">${L('กำลังเปิดข้อมูลการผลิต…','Loading production data…')}</h2></div>`;
+const vFatal=()=>`<header class="top">${bar()}</header><div class="card" style="max-width:600px;margin:6vh auto 0"><h1>${L('เปิดที่เก็บข้อมูลในเครื่องไม่ได้','Device storage could not be opened')}</h1>
+  <p>${L('ปิดการบันทึกไว้เพื่อไม่ให้ข้อมูลสูญหาย ข้อมูลเดิมไม่ถูกเปลี่ยนแปลง','Recording is turned off so that no entries are lost. Existing data has not been changed.')}</p>
+  <p class="diff">${L('เปิดแอปจากที่อยู่เว็บ (ไม่ใช่ไฟล์ที่บันทึกไว้) และไม่ใช้โหมดส่วนตัว แล้วโหลดใหม่ หากยังไม่ได้ ให้แจ้งหัวหน้างาน','Open the app from its web address (not a saved file) and not in private browsing, then reload. If it still fails, tell your supervisor.')}</p>
+  <p class="tag">${esc(fatal&&fatal.message||fatal)}</p><button class="btn primary save" data-a="reload">${L('โหลดใหม่','Reload')}</button></div>`;
+const devBanner=()=>`<div class="diff" role="alert" style="margin-bottom:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span style="flex:1 1 300px">⚠ ${L('เครื่องนี้ยังไม่ได้ลงทะเบียนหรือถูกปิดใช้งาน ข้อมูลยังอยู่ในเครื่องครบ — แจ้งผู้ดูแลระบบ','This device is not registered or has been deactivated. All records are still kept on this device — tell the administrator.')}</span><button class="btn" data-a="devretry">${L('ลองส่งอีกครั้ง','Try sending again')}</button></div>`;
+const errBanner=()=>`<div class="diff" role="alert" style="margin-bottom:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span style="flex:1 1 300px">⚠ ${L('บันทึกลงเครื่องไม่สำเร็จ ข้อมูลยังอยู่บนหน้าจอ — อย่าปิดแอป และแจ้งหัวหน้างาน','Could not save to this device (storage full or blocked). Your entries are still on screen — keep the app open and tell your supervisor.')}</span><button class="btn" data-a="retrysave">${L('ลองบันทึกอีกครั้ง','Try saving again')}</button></div>`;
+/* ===== Form 1 preview ===== */
+/* Form 1 preview — read-only view of the saved production records (no editing, no deleting).
+   Uses the same records the app saves (S.ev for the open session, S.hist for closed sessions on this device) and the same
+   position rule as the shot screen: within a session, shots are numbered 1, 2, 3 … in save order inside each clock hour.
+   Two layouts of the same data: 'A' = original paper layout (whole form at once), 'B' = by hour (for small screens). */
+let f1Sid = null, f1View = null;
+const D_NOW = () => Date.now();
+const F1_KEY = 'tfp-f1view';
+function f1DefaultView() {
+  try { const v = localStorage.getItem(F1_KEY); if (v === 'A' || v === 'B') return v; } catch (e) {}
+  // desktop (mouse/trackpad and a wide screen) → original paper form; phones and tablets (touch, or narrower) → by hour
+  const fine = window.matchMedia && matchMedia('(pointer: fine)').matches;
+  return fine && window.innerWidth >= 1100 ? 'A' : 'B';
+}
+function f1SetView(v) { f1View = v; try { localStorage.setItem(F1_KEY, v); } catch (e) {} }
+
+/* Sessions on this device, newest first: the open one, then closed ones. */
+function f1Sessions() {
+  const out = []; if (S.sess) out.push({ s: S.sess, open: true });
+  [...S.closed].sort((a, b) => (b.closedAt || 0) - (a.closedAt || 0)).forEach(c => out.push({ s: c, open: false }));
+  return out;
+}
+function f1Data(sid) {
+  const open = S.sess && S.sess.id === sid;
+  const s = open ? S.sess : S.closed.find(c => c.id === sid);
+  if (!s) return null;
+  const entries = (open ? S.ev : S.hist.filter(e => e.sid === sid)).slice().sort((a, b) => a.t - b.t);
+  const shots = entries.filter(e => e.type === 'shot'), setups = entries.filter(e => e.type === 'setup');
+  const counters = (open ? S.counters : (s.counters || [])).slice().sort((a, b) => a.t - b.t);
+  // positions: same rule as numbered() on the shot screen
+  const cnt = {}, hourKey = t => { const d = new Date(t); return d.toDateString() + '|' + d.getHours(); };
+  const pos = shots.map(e => { const k = hourKey(e.t); cnt[k] = (cnt[k] || 0) + 1; return { e, n: cnt[k], k }; });
+  // hour rows: 16 like the paper form. They start at 08.00 when the whole session lies within 08.00–24.00 of its
+  // start date; otherwise (night work, crossing midnight) at the session's own first hour. Any further hour that has
+  // entries is added, always with actual clock times (R23).
+  const st = new Date(s.startedAt || (entries[0] && entries[0].t) || Date.now()), sh = st.getHours();
+  const dayEnd = new Date(st.getFullYear(), st.getMonth(), st.getDate() + 1).getTime();
+  const lastT = Math.max(s.closedAt || 0, ...entries.map(e => e.end || e.t), open ? D_NOW() : 0);
+  const inDay = sh >= 8 && lastT < dayEnd;
+  const first = new Date(st.getFullYear(), st.getMonth(), st.getDate(), inDay ? 8 : sh).getTime();
+  const rows = []; for (let i = 0; i < 16; i++) rows.push(first + i * 3600000);
+  for (const e of entries) { const d = new Date(e.t), h0 = new Date(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours()).getTime();
+    if (h0 < first || !rows.includes(h0)) { if (!rows.includes(h0)) rows.push(h0); } }
+  rows.sort((a, b) => a - b);
+  return { s, open, entries, shots, setups, counters, pos, rows, hourKey };
+}
+const f1Thai = t => { const d = new Date(t); return d.getDate() + '/' + (d.getMonth() + 1) + '/' + String(d.getFullYear() + 543).slice(-2); };
+const f1Lbl = t => { const d = new Date(t), h = d.getHours(); return pad(h) + '.00–' + pad((h + 1) % 24) + '.00'; };
+const f1St = e => e.st === 'failed' ? ' f1-fail' : isUnsynced(e.st) ? ' f1-wait' : '';
+const f1Mark = p => `<b class="c${p.r}">${p.r}</b>`;
+
+function vForm1() {
+  if (!f1View) f1View = f1DefaultView();
+  const list = f1Sessions();
+  if (!f1Sid || !list.some(x => x.s.id === f1Sid)) f1Sid = list.length ? list[0].s.id : null;
+  const D = f1Sid ? f1Data(f1Sid) : null;
+  const head = `<header class="top">${bar(`<button class="btn f1back" data-a="f1close">← ${L('กลับไปบันทึก', 'Back to recording')}</button>`)}
+    <div class="f1title"><h1>${L('ใบบันทึกช็อต (Form 1)', 'Form 1 — read-only preview')}</h1>
+    <div class="seg" role="group" aria-label="Layout"><button class="${f1View === 'A' ? 'on' : ''}" data-a="f1view" data-v="A" aria-pressed="${f1View === 'A'}">${L('แบบฟอร์มเดิม', 'Original form')}</button><button class="${f1View === 'B' ? 'on' : ''}" data-a="f1view" data-v="B" aria-pressed="${f1View === 'B'}">${L('รายชั่วโมง', 'By hour')}</button></div></div>
+    <div class="f1sessions">${list.map(x => `<button class="chipbtn inl ${x.s.id === f1Sid ? 'on' : ''}" data-a="f1sess" data-v="${esc(x.s.id)}">${x.open ? L('ชุดนี้', 'This session') : f1Thai(x.s.startedAt) + ' ' + hm(x.s.startedAt)} · ${esc(x.s.machine)} · ${esc(mould(x.s.mould).name)} · ${SHIFTS[x.s.shift][0]}</button>`).join('')}</div></header>`;
+  if (!D) return head + `<div class="card"><p class="muted">${L('ยังไม่มีข้อมูล', 'No records yet')}</p></div>`;
+  const s = D.s, m = mould(s.mould), un = D.entries.filter(e => isUnsynced(e.st)).length, fl = D.entries.filter(e => e.st === 'failed').length;
+  const info = `<div class="card f1info inl"><span>${L('วันที่', 'Date')} <b>${f1Thai(s.startedAt)}</b></span><span>${L('เครื่อง', 'Machine')} <b>${esc(s.machine)}</b></span>
+    <span>${L('แผนก', 'Dept.')} <b>${esc(s.dept || '')}</b></span><span>Part No. <b>${esc(m.no)}</b></span><span>Part Name <b>${esc(m.name)}</b></span>
+    <span class="pill shift">${SHIFTS[s.shift][0]} <span class="en">${SHIFTS[s.shift][1]}</span></span>
+    <span>${L('ผู้รายงาน', 'Reporter')} <b>${esc(opName(s.by))}</b></span>
+    ${un ? `<span class="pill pend${fl ? ' alert' : ''}">● ${un} ${L('รอส่ง', 'waiting to sync')}${fl ? ' · ' + fl + ' ' + L('ส่งไม่สำเร็จ', 'sync failed') : ''}</span>` : `<span class="pill sync">✓ ${L('ส่งแล้ว', 'All synced')}</span>`}
+    ${D.open ? '' : `<span class="tag">${L('ปิดชุดแล้ว', 'Session closed')} ${hm(s.closedAt)}</span>`}</div>`;
+  const legend = `<div class="legend f1legend"><span><b class="cO">O</b> ดี / OK</span><span><b class="cX">X</b> เสีย / NG</span><span><b>▲</b> ตั้งเครื่อง / Setup</span>
+    <span><i class="f1k f1-wait"></i> ${L('รอส่ง', 'waiting to sync')}</span><span><i class="f1k f1-fail"></i> ${L('ส่งไม่สำเร็จ', 'sync failed')}</span><span>✱ ${L('แก้ไขโดยผู้ดูแล', 'corrected by Admin')}</span></div>`;
+  return head + info + (f1View === 'A' ? f1A(D) : f1B(D)) + legend + f1Extras(D);
+}
+
+/* Layout A — the paper form: hour rows × positions 1–45, each with an RR and an RL cell. */
+function f1A(D) {
+  let th = `<tr><th class="f1h" rowspan="2">${L('เวลา', 'Time')}</th>`;
+  for (let i = 1; i <= 45; i++) th += `<th colspan="2">${i}</th>`;
+  th += `<th class="f1n" rowspan="2">${L('ช็อต', 'Shots')}</th></tr><tr>`;
+  for (let i = 1; i <= 45; i++) th += '<th class="f1s">R</th><th class="f1s">L</th>';
+  th += '</tr>';
+  let rows = '';
+  for (const r of D.rows) {
+    const d = new Date(r), k = d.toDateString() + '|' + d.getHours();
+    const sh = D.pos.filter(p => p.k === k), su = D.setups.filter(e => D.hourKey(e.t) === k);
+    let cells = '';
+    for (let i = 0; i < 45; i++) {
+      const p = sh[i];
+      if (!p) { cells += '<td></td><td class="f1r"></td>'; continue; }
+      const e = p.e, c = f1St(e), t = `#${p.n} ${hm(e.t)}`;
+      cells += `<td class="${c.trim()}" title="${t} RR">${f1Mark(e.rr)}</td><td class="f1r${c}" title="${t} RL">${f1Mark(e.rl)}${e.edits && e.edits.length ? '<sup>✱</sup>' : ''}</td>`;
+    }
+    const over = sh.length > 45 ? ` <span class="diff">+${sh.length - 45}</span>` : '';
+    const prev = D.rows[D.rows.indexOf(r) - 1], newDay = prev !== undefined && d.toDateString() !== new Date(prev).toDateString() ? `<span class="f1d">${f1Thai(r)}</span>` : '';
+    rows += `<tr><td class="f1h">${f1Lbl(r)}${newDay}${su.map(() => ' <b class="cT">▲</b>').join('')}</td>${cells}<td class="f1n">${sh.length || ''}${over}</td></tr>`;
+  }
+  return `<div class="card f1paper"><div class="f1scroll" tabindex="0" aria-label="Form 1"><table class="f1t">${th}${rows}</table></div>
+    <div class="f1sign"><span>${L('ผู้รายงาน', 'Reporter')} <b>${esc(opName(D.s.by))}</b></span><span>${L('ช่างปรับฉีด', 'Injection setter')} ……………</span><span>${L('หัวหน้าแผนก', 'Department head')} ……………</span></div></div>`;
+}
+
+/* Layout B — one card per clock hour with entries, in time order. */
+function f1B(D) {
+  let out = '';
+  const hours = D.rows.filter(r => { const d = new Date(r), k = d.toDateString() + '|' + d.getHours(); return D.pos.some(p => p.k === k) || D.setups.some(e => D.hourKey(e.t) === k); });
+  if (!hours.length) return `<div class="card"><p class="muted">${L('ยังไม่มีช็อตในชุดนี้', 'No shots in this session yet')}</p></div>`;
+  for (const r of hours) {
+    const d = new Date(r), k = d.toDateString() + '|' + d.getHours();
+    const sh = D.pos.filter(p => p.k === k), su = D.setups.filter(e => D.hourKey(e.t) === k);
+    const xr = sh.filter(p => p.e.rr.r === 'X').length, xl = sh.filter(p => p.e.rl.r === 'X').length;
+    const items = [...sh.map(p => ({ t: p.e.t, h: `<div class="sb${p.e.rr.r === 'X' || p.e.rl.r === 'X' ? ' f1x' : ''}${f1St(p.e)}" title="#${p.n} ${hm(p.e.t)}"><div class="n">${p.n}</div><div class="p"><span class="c${p.e.rr.r}">${p.e.rr.r}</span><span class="c${p.e.rl.r}">${p.e.rl.r}${p.e.edits && p.e.edits.length ? '✱' : ''}</span></div></div>` })),
+      ...su.map(e => ({ t: e.t, h: `<div class="sb tri${f1St(e)}" title="Setup">▲</div>` }))].sort((a, b) => a.t - b.t);
+    const defs = sh.flatMap(p => ['rr', 'rl'].filter(sd => p.e[sd].r === 'X').map(sd =>
+      `<li><b>#${p.n}</b> ${hm(p.e.t)} · ${sd.toUpperCase()} · <b class="cX">X</b> ${defName(p.e[sd].d, p.e[sd].o)}${p.e.edits && p.e.edits.length ? ' ✱' : ''}</li>`));
+    out += `<section class="card f1hour"><div class="f1hh"><span class="f1ht">${f1Lbl(r)}</span>
+      <span class="muted">${L('ช็อต', 'Shots')} <b>${sh.length}</b>/45 · RR X <b class="cX">${xr}</b> · RL X <b class="cX">${xl}</b></span></div>
+      ${su.map(e => `<div class="f1setup">▲ <b>${hm(e.t)}–${e.end ? hm(e.end) : '…'}</b> ${L('ตั้งเครื่อง' + (e.end ? ' ' + Math.round((e.end - e.t) / 60000) + ' นาที · ช็อตทดลอง ' + (e.trial ?? '–') : ' (ยังไม่จบ)'), 'Setup' + (e.end ? ' ' + Math.round((e.end - e.t) / 60000) + ' min · ' + (e.trial ?? '–') + ' trial shots' : ' (not ended)'))}</div>`).join('')}
+      <div class="strip">${items.map(i => i.h).join('')}</div>${defs.length ? `<ul class="rec f1defs">${defs.join('')}</ul>` : ''}</section>`;
+  }
+  return out;
+}
+
+/* Setups, defects and totals — information the paper Form 1 has no space for (layout A only shows these here). */
+function f1Extras(D) {
+  const c = (sd, v) => D.shots.filter(e => e[sd].r === v).length, trial = D.setups.filter(e => e.end).reduce((a, e) => a + (e.trial || 0), 0);
+  const startC = D.s.startCounter, last = D.counters.filter(x => x.kind !== 'start').slice(-1)[0];
+  const cmp = last ? (() => { const inc = last.val - startC, d = inc - (D.shots.length + trial);
+    return `<p class="${d === 0 ? 'diff ok' : 'diff'}">${L('ตัวนับ', 'Counter')} ${last.val} − ${startC} = ${inc} · ${L('ช็อตผลิต + ทดลอง', 'production + trial shots')} = ${D.shots.length + trial} · ${d === 0 ? '✓ ' + L('ตรงกัน', 'match') : L('ไม่ตรงกัน ' + (d > 0 ? '+' : '') + d, 'mismatch ' + (d > 0 ? '+' : '') + d)}</p>`; })()
+    : `<p class="muted">${L('ยังไม่มีการอ่านตัวนับหลังเริ่ม', 'No counter reading after the start yet')} (${L('เริ่ม', 'start')} ${startC})</p>`;
+  const tot = `<div class="card f1box"><h2>${L('รวม', 'Totals')}</h2><div class="f1tot"><span>${L('ช็อต', 'Shots')}<b>${D.shots.length}</b></span>
+    <span>RR O / X<b><span class="cO">${c('rr', 'O')}</span> / <span class="cX">${c('rr', 'X')}</span></b></span><span>RL O / X<b><span class="cO">${c('rl', 'O')}</span> / <span class="cX">${c('rl', 'X')}</span></b></span>
+    <span>${L('ตั้งเครื่อง · ช็อตทดลอง', 'Setups · trial shots')}<b>${D.setups.length} · ${trial}</b></span></div>${cmp}</div>`;
+  if (f1View === 'B') return tot;
+  const defs = D.pos.flatMap(p => ['rr', 'rl'].filter(sd => p.e[sd].r === 'X').map(sd => `<li>${f1Lbl(p.e.t).slice(0, 5)} · <b>#${p.n}</b> ${hm(p.e.t)} · ${sd.toUpperCase()} · ${defName(p.e[sd].d, p.e[sd].o)}${p.e.edits && p.e.edits.length ? ' ✱' : ''}</li>`));
+  return `<div class="f1under">${tot}
+    <div class="card f1box"><h2>▲ ${L('ตั้งเครื่อง', 'Setup events')}</h2>${D.setups.length ? `<ul class="rec">${D.setups.map(e => `<li>${hm(e.t)}–${e.end ? hm(e.end) + ' (' + Math.round((e.end - e.t) / 60000) + ' min) · ' + L('ช็อตทดลอง', 'trial shots') + ' ' + (e.trial ?? '–') : '… ' + L('ยังไม่จบ', 'not ended')}</li>`).join('')}</ul>` : `<p class="muted">–</p>`}</div>
+    <div class="card f1box"><h2>${L('ปัญหา (X)', 'Defects (X)')}</h2>${defs.length ? `<ul class="rec f1defs">${defs.join('')}</ul>` : `<p class="muted">–</p>`}</div></div>`;
+}
+
+function render(){
+  const a=$('#app');
+  if(!ready){a.innerHTML=fatal?vFatal():vLoading();return}
+  document.body.classList.toggle('thonly',!!S.thOnly);
+  if(view==='device')a.innerHTML=vDevice();else if(view==='login')a.innerHTML=vLogin();else if(view==='blocked')a.innerHTML=vBlocked();else if(view==='setup')a.innerHTML=vSetup();else if(view==='form1')a.innerHTML=vForm1();else a.innerHTML=vShot();
+  if(storageErr){const t=a.querySelector('.top');t?t.insertAdjacentHTML('afterend',errBanner()):a.insertAdjacentHTML('afterbegin',errBanner())}
+  if(deviceProblem&&view!=='device'){const t=a.querySelector('.top');t?t.insertAdjacentHTML('afterend',devBanner()):a.insertAdjacentHTML('afterbegin',devBanner())}
+  if(PROD){const hn=heldTargets().length;a.insertAdjacentHTML('beforeend',`<div class="proto"><span>${L('อุปกรณ์','Device')} ${esc(DEVICE.id)}</span>
+   ${hn?`<button data-a="held">${L('รายการที่พักไว้','Held records')} (${hn})</button>`:''}<button data-a="lang">${S.thOnly?'Thai + English':'Thai only'}</button></div>`);return}
+  a.insertAdjacentHTML('beforeend',`<div class="proto"><span>Prototype · sample data · not connected to Google Sheets.</span>
+   <button data-a="online">${online?'Simulate offline':'Back online'}</button><button data-a="lang">${S.thOnly?'Thai + English':'Thai only'}</button><button data-a="reset">Reset sample data</button>${heldTargets().length?`<button data-a="held">Held records (${heldTargets().length})</button>`:''}</div>`);
+}
+
+/* Device setup (open the app with #setup). The device key is created here and never shown; only its SHA-256 fingerprint
+   is shown, for the administrator to register. An existing device key is never replaced from this screen. */
+let devFp='',devMsg='';
+async function fingerprint(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function vDevice(){const n=[...allEntries(),...S.closed,...(S.sess?[S.sess]:[])].length;
+  const back=`<button class="btn" data-a="devclose">${L('กลับ','Back')}</button>`;
+  if(!DEVICE)return `<header class="top">${bar()}</header><div class="card" style="max-width:620px;margin:4vh auto 0"><h1>${L('ตั้งค่าอุปกรณ์','Device setup')}</h1>
+  <p class="muted">${L('สำหรับผู้ดูแลระบบเท่านั้น','For the administrator only.')}</p>${n?`<p class="diff">${L('มีข้อมูลเดิมในเครื่อง '+n+' รายการ — จะเก็บไว้ทั้งหมด','This device already holds '+n+' records. They will all be kept.')}</p>`:''}
+  <label class="field"><span>${L('รหัสอุปกรณ์','Device ID')}</span><input id="did" autocomplete="off" placeholder="TFP-TAB-01"></label>
+  <label class="field"><span>${L('ที่อยู่ระบบรับข้อมูล','Receiver address')}</span><input id="durl" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></label>
+  <p id="derr" class="diff" ${devMsg?'':'hidden'}>${esc(devMsg)}</p>
+  <div class="row2"><button class="btn primary save" data-a="devsave">${L('สร้างกุญแจอุปกรณ์และบันทึก','Create device key and save')}</button>${back}</div></div>`;
+  return `<header class="top">${bar()}</header><div class="card" style="max-width:620px;margin:4vh auto 0"><h1>${L('ตั้งค่าอุปกรณ์','Device setup')}</h1>
+  <div class="cmp"><span>${L('รหัสอุปกรณ์','Device ID')}</span><b id="dvid">${esc(DEVICE.id)}</b><span>${L('ลายนิ้วมือกุญแจ (SHA-256)','Key fingerprint (SHA-256)')}</span><b id="dvfp" style="word-break:break-all;font-family:monospace;font-size:13px">${esc(devFp)}</b></div>
+  <p class="muted">${L('ส่งรหัสอุปกรณ์และลายนิ้วมือให้ผู้ดูแลระบบลงทะเบียน กุญแจจริงไม่แสดงและไม่ออกจากเครื่องนี้','Give the device ID and fingerprint to the administrator to register. The key itself is never shown and never leaves this device.')}</p>
+  <label class="field"><span>${L('ที่อยู่ระบบรับข้อมูล','Receiver address')}</span><input id="durl" autocomplete="off" value="${esc(DEVICE.url)}"></label>
+  <p id="dmsg" class="tag">${esc(devMsg)}</p>
+  <div class="row2"><button class="btn" data-a="devurl">${L('บันทึกที่อยู่','Save address')}</button><button class="btn" data-a="devcheck">${L('ตรวจการลงทะเบียน','Check registration')}</button></div>
+  <div class="row2" style="margin-top:12px">${back}</div></div>`}
+function heldSheet(){const h=heldTargets();
+  openSheet(hd('รายการที่พักไว้','Held records','ปิด','Close')+`<p class="muted">${L('ระบบรับข้อมูลปฏิเสธรายการเหล่านี้ ข้อมูลยังอยู่ในเครื่องครบและไม่ถูกแก้ไข','The receiver refused these records. They are kept on this device, unchanged.')}</p>
+  <ul class="list" id="heldlist">${h.map(t=>`<li data-key="${esc(t.key)}"><div class="t"><b>${esc(t.kind)} · ${esc(t.key)} · v${t.rec.v||1}</b><span class="tag"> · ${hm(t.rec.t||t.rec.startedAt||0)}</span></div><div class="diff">${esc(t.rec.lastError||'')}</div></li>`).join('')}</ul>
+  <div class="row2"><button class="btn" data-a="heldretry">${L('ส่งใหม่ทั้งหมด','Retry all')}</button><button class="btn" data-a="heldexport">${L('ส่งออกไฟล์','Export file')}</button></div>
+  <label class="field" style="margin-top:16px"><span>${L('ผลการนำเข้าจากผู้ดูแลระบบ (key@version บรรทัดละรายการ)','Admin import report (one key@version per line)')}</span><textarea id="hres" rows="4"></textarea></label>
+  <p id="hmsg" class="tag"></p><button class="btn" data-a="heldresolve">${L('ทำเครื่องหมายว่าแก้ไขแล้ว','Mark resolved by admin import')}</button>`)}
+function vLogin(){return `<header class="top">${bar()}</header><div class="card" style="max-width:460px;margin:6vh auto 0">
+  <h1>${L('เข้าสู่ระบบ','Sign in')}</h1><p class="muted">TFP · ใบรายงานการผลิต / Production recording</p>
+  <label class="field"><span>${L('รหัสพนักงาน','Employee ID')}</span><input id="eid" inputmode="numeric" autocomplete="off" value="${PROD?esc(S&&S.user||''):'1024'}"></label>
+  <label class="field"><span>PIN</span><input id="pin" type="password" inputmode="numeric" value="${PROD?'':'1234'}"></label>
+  <p id="lerr" class="diff" hidden></p>
+  <button class="btn primary save" data-a="login">${L('เข้าสู่ระบบ','Sign in')}</button>
+  ${PROD?'':'<p class="tag">Sample accounts: 1024 or 2051, PIN 1234.</p>'}</div>`}
+
+function vBlocked(){const se=S.sess;return `<header class="top">${bar()}</header><div class="card" style="max-width:560px;margin:6vh auto 0"><h1>${L('เครื่องนี้มีผู้ใช้งานอยู่','This machine is in use')}</h1>
+  <p>${L('เครื่อง '+esc(se.machine)+' กำลังบันทึกโดย '+esc(opName(se.by))+' — บันทึกได้ครั้งละ 1 คน','Machine '+esc(se.machine)+' is being recorded by '+esc(opName(se.by))+'. Only one operator can record on a machine at a time.')}</p>
+  <p class="diff">${L('ผู้ดูแลระบบเท่านั้นที่ปลดเครื่องได้','Only an Admin can release this machine.')}</p>
+  <button class="btn save" data-a="logout">${L('ออกจากระบบ','Sign out')}</button></div>`}
+function vSetup(){const n=S.next||{machine:'1200T',mould:'M-5810',shift:'s1',counter:'',changed:null};
+  const opt=(k,v,th,en)=>`<button class="btn ${n[k]===v?'sel':''}" data-a="pick" data-k="${k}" data-v="${v}">${L(th,en)}</button>`;
+  const note=n.changed?`<p class="diff">${L('เปลี่ยน'+{machine:'เครื่อง',mould:'แม่พิมพ์',shift:'กะ'}[n.changed]+' — ตรวจสอบและยืนยัน','Changing '+n.changed+' — other details carried forward. Check and confirm.')}</p>`:'';
+  return `<header class="top">${bar(`<span class="who"><b style="font-size:16px">${esc(opName(S.user))}</b> <span class="muted">· ${esc(S.user)}</span></span>${signBtn('logout')}`)}</header>
+  ${guardBanner()}<div class="card" style="max-width:760px;margin:0 auto"><h1>${L('เริ่มการผลิต','Start production session')}</h1>
+  <p class="muted">${L('1 ชุด = เครื่อง + แม่พิมพ์ + กะ → Form 1 และ Form 2 ใหม่','One session = machine + mould + shift → a new Form 1 and Form 2')}</p>${note}
+  <p class="tag">${L('รายการตัวอย่าง — ผู้ดูแลระบบจะจัดการรายการจริง','Sample lists only — the real lists will be managed by Admin')}</p>
+  <h2>${L('เครื่อง','Machine')}</h2><div class="pickl row2" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">${MACH.map(m=>m.inUse
+    ?`<button class="btn inuse" data-a="inuse" data-v="${m.id}"><span class="th">${m.id}</span><span class="th tag">มีผู้ใช้งานอยู่</span><span class="en">In use by ${esc(m.inUse)}</span></button>`
+    :opt('machine',m.id,m.id,'Machine '+m.id)).join('')}</div>
+  <p id="iuerr" class="diff" hidden></p>
+  <div class="cmp"><span>${L('แผนก (อัตโนมัติจากเครื่อง)','Department (automatic from machine)')}</span><b id="deptv">${n.machine?esc(mach(n.machine).dept):'–'}</b></div>
+  <h2 style="margin-top:20px">${L('แม่พิมพ์ / ชิ้นงาน','Mould / part')}</h2><div class="pickl">${MOULDS.map(m=>opt('mould',m.id,m.name,'Part No. '+m.no)).join('')}</div>
+  <h2 style="margin-top:20px">${L('กะ','Shift')}</h2><div class="pickl sh row2">${opt('shift','s1',...SHIFTS.s1)}${opt('shift','s2',...SHIFTS.s2)}</div>
+  <label class="field" style="margin-top:20px"><span>${L('ตัวเลขที่หน้าจอเครื่อง (เริ่ม)','Shot counter shown on the machine display — start')}</span><input id="sc" inputmode="numeric" value="${esc(n.counter||'')}"></label>
+  ${n.prevEnd&&n.prevEnd.machine===n.machine?`<p class="tag">${L('อ้างอิงเท่านั้น: ตัวนับตอนปิดชุดก่อนบน '+esc(n.machine)+' = '+n.prevEnd.val+' — ใส่ตัวเลขที่หน้าจอแสดงตอนนี้','Reference only: the previous session on '+esc(n.machine)+' ended at '+n.prevEnd.val+'. Type the number the display shows now.')}</p>`:''}
+  <p id="serr" class="diff" hidden></p>
+  <button class="btn primary save" data-a="start">${L('เริ่ม','Start session')}</button></div>`}
+
+function vShot(){const se=S.sess,m=mould(se.mould),all=numbered(),now=new Date(),h=now.getHours(),k=now.toDateString()+h;
+  const cur=all.filter(s=>s.k===k),nextN=cur.length+1,act=activeSetup(),p=pending();
+  const both=draft.rr.r==='O'&&draft.rl.r==='O',ready=['rr','rl'].every(s=>draft[s].r==='O'||draft[s].d);
+  const lock=!!act;const tile=s=>{const d=draft[s];return `<div class="tile${lock?' paused':''}" ${lock?'aria-disabled="true"':''}><div class="side">${s.toUpperCase()}</div><div class="choice">
+    <button class="mk O ${d.r==='O'?'on':''}" data-a="mark" data-s="${s}" data-v="O" aria-pressed="${d.r==='O'}"><span class="g">O</span><span class="lb">ดี</span><span class="en">Good</span></button>
+    <button class="mk X ${d.r==='X'?'on':''}" data-a="mark" data-s="${s}" data-v="X" aria-pressed="${d.r==='X'}"><span class="g">X</span><span class="lb">เสีย</span><span class="en">Defect</span></button></div>
+    ${d.r==='X'?`<button class="defpick" data-a="def" data-s="${s}"><b>${d.d?defName(d.d,d.o):'เลือกปัญหา'}</b><span class="en">${d.d?'Tap to change defect':'Select defect'}</span></button>`:''}</div>`};
+  // hour strip with setup marks
+  const items=[...cur.map(s=>({t:s.t,h:`<div class="sb ${s.edits&&s.edits.length?'ed':''}" title="Shot ${s.n}"><div class="n">${s.n}</div><div class="p"><span class="c${s.rr.r}">${s.rr.r}</span><span class="c${s.rl.r}">${s.rl.r}</span></div></div>`})),
+    ...S.ev.filter(e=>e.type==='setup'&&new Date(e.t).toDateString()+new Date(e.t).getHours()===k).map(e=>({t:e.t,h:`<div class="sb tri" title="Setup">▲</div>`}))].sort((a,b)=>a.t-b.t);
+  const recent=[...all.slice(-10).map(s=>({...s})),...S.ev.filter(e=>e.type==='setup')].sort((a,b)=>b.t-a.t).slice(0,10);
+  const recRow=e=>e.type==='setup'?`<li><div class="t"><b>▲ ${hm(e.t)}${e.end?'–'+hm(e.end)+' ('+Math.round((e.end-e.t)/60000)+' min)':' …'}</b> ${L('ตั้งเครื่อง (ซ่อมบำรุง)','Setup event (maintenance)')}${e.end?`<span class="tag"> · ${L('ช็อตทดลอง '+(e.trial??'–'),'trial shots '+(e.trial??'–'))}</span>`:''}<span class="tag"> · ${esc(opName(e.by))}</span></div>${isUnsynced(e.st)?'<span class="badge">รอส่ง</span>':''}</li>`
+    :`<li><div class="t"><b>${hm(e.t)} · #${e.n}</b><span class="inl"> RR <b class="c${e.rr.r}">${e.rr.r}</b>${e.rr.r==='X'?' '+defName(e.rr.d,e.rr.o):''} · RL <b class="c${e.rl.r}">${e.rl.r}</b>${e.rl.r==='X'?' '+defName(e.rl.d,e.rl.o):''}</span><span class="tag"> · ${esc(opName(e.by))}</span>${e.edits.length?`<span class="tag"> · ${L('แก้ไขโดยผู้ดูแล','corrected by Admin')}</span>`:''}</div>
+     ${isUnsynced(e.st)?'<span class="badge">รอส่ง</span>':''}</li>`;
+  return `<header class="top">${bar(`<span class="pill shift">${SHIFTS[se.shift][0]} <span class="en">${SHIFTS[se.shift][1]}</span></span>
+    ${syncPill(p)}${signBtn('logoutask')}`)}
+    <div class="sess"><div class="who"><b>${esc(se.machine)} · ${esc(m.name)}</b><div class="muted">${esc(se.dept||'')} · ${esc(m.no)} · ${esc(opName(S.user))}</div></div>
+    <div class="tools"><button class="btn" data-a="setup">▲ ${L('ตั้งเครื่อง','Setup')}</button><button class="btn" data-a="counter">${L('ตัวนับ','Counter')}</button><button class="btn" data-a="change">${L('เปลี่ยน','Change')}</button></div></div></header>
+  ${guardBanner()}${act?`<div class="setupbar"><b>▲ ${L('กำลังตั้งเครื่อง ตั้งแต่ '+hm(act.t)+' ('+Math.round((Date.now()-act.t)/60000)+' นาที)','Setup in progress since '+hm(act.t))}</b><button class="btn primary" data-a="endsetup">${L('จบการตั้งเครื่อง','End setup')}</button></div>`:''}
+  <div class="grid"><div class="card">
+    <div class="now"><div><div class="hour">${hourLbl(h)}</div><div class="muted">${L('ช่วงเวลา','Hour row')}</div></div><div style="text-align:right"><div class="muted">${L('ช็อตที่','Shot no.')}</div><div class="shot">${nextN}</div></div></div>
+    <div class="tiles">${tile('rr')}${tile('rl')}</div>
+    ${lock?`<p class="diff">${L('หยุดบันทึกผลผลิตระหว่างตั้งเครื่อง — ช็อตทดลองไม่บันทึกเป็น O / X','Production recording is paused during setup. Trial shots are not recorded as O / X.')}</p>`:''}
+    <button class="btn primary save" data-a="save" ${ready&&!lock&&!guard()?'':'disabled'}>${both?L('บันทึก O O','Save — both good'):L('บันทึกช็อต','Save shot')}</button>
+    <div class="last" aria-live="polite">${lastMsg}</div></div>
+  <div class="card"><div class="f1open"><h2>${L('แถวชั่วโมงนี้ (Form 1)','This hour on Form 1')}</h2><button class="btn" data-a="form1">${L('ดูทั้งฟอร์ม','Whole Form 1')}</button></div>
+    <div class="strip">${items.map(i=>i.h).join('')||`<p class="muted">${L('ยังไม่มีช็อตในชั่วโมงนี้','No shots yet this hour')}</p>`}</div>
+    <div class="legend"><span><b class="cO">O</b> ดี / OK</span><span><b class="cX">X</b> เสีย / NG</span><span><b>▲</b> ตั้งเครื่อง / Setup</span><span>RR | RL</span></div>
+    <h2 style="margin-top:20px">${L('รายการล่าสุด','Recent entries')}</h2><p class="muted" style="margin-top:-6px">${L('บันทึกแล้วแก้ไขไม่ได้ — แก้ไขได้โดยผู้ดูแลระบบเท่านั้น','Saved entries cannot be changed here. Only an Admin can correct them.')}</p>
+    <ul class="rec">${recent.map(recRow).join('')}</ul></div></div>`}
+
+function openSheet(html){$('#sheet').innerHTML=`<div class="scrim" data-a="scrim"><div class="sheet" role="dialog" aria-modal="true">${html}</div></div>`}
+const closeSheet=()=>{$('#sheet').innerHTML=''};
+const hd=(th,en,closeTh='ยกเลิก',closeEn='Cancel',act='close')=>`<div class="hd"><h2>${L(th,en)}</h2><button class="close" data-a="${act}">${L(closeTh,closeEn)}</button></div>`;
+
+let defTarget=null; // {obj, side, revert}
+function defSheet(obj,side,revert){defTarget={obj,side,revert};const cur=obj[side];
+  openSheet(`<div class="hd"><h2><span class="sidehd">${side.toUpperCase()}</span>${L('ชิ้นนี้เสียเพราะอะไร?','Why is this piece defective?')}</h2><button class="close" data-a="defcancel">${L('ยกเลิก X','Cancel X')}</button></div>
+   <div class="dgrid">${DEF.map(d=>`<button class="btn ${cur.d===d[0]?'sel':''}" data-a="defpick" data-v="${d[0]}">${L(d[1],d[2])}</button>`).join('')}</div>
+   <div id="oth" ${cur.d==='other'?'':'hidden'} style="margin-top:12px"><label class="field"><span>${L('ระบุสั้นๆ','Short description')}</span><input id="othtxt" type="text" maxlength="40" value="${esc(cur.o||'')}" placeholder="เช่น ครีบ / e.g. flash"></label>
+   <button class="btn primary save" data-a="othok">${L('ยืนยัน','Confirm')}</button></div>`)}
+
+function counterSheet(){const se=S.sess,ns=shots().length,lastR=S.counters.filter(c=>c.t>=se.startedAt).slice(-1)[0];
+  openSheet(hd('ตัวนับช็อตเครื่อง','Machine shot counter','ปิด','Close')+`
+   <div class="cmp"><span>${L('ตัวนับตอนเริ่ม','Start reading')}</span><b>${se.startCounter.toLocaleString()}</b>
+   <span>${L('อ่านล่าสุด','Last reading')}</span><b>${lastR?lastR.val.toLocaleString()+' ('+hm(lastR.t)+')':'–'}</b>
+   <span>${L('ช็อตใน Form 1','Shots on Form 1')}</span><b>${ns}</b><span>${L('ช็อตทดลอง','Trial shots')}</span><b>${trialTotal()}</b></div>
+   <label class="field"><span>${L('ตัวเลขที่หน้าจอเครื่องตอนนี้','Number shown on the machine display now')}</span><input id="cr" inputmode="numeric" ></label>
+   <div id="cmpres"></div><button class="btn primary save" data-a="csave">${L('บันทึกตัวนับ','Save reading')}</button>`)}
+const trialTotal=()=>S.ev.filter(e=>e.type==='setup'&&e.end).reduce((a,e)=>a+(e.trial||0),0);
+function compareHtml(val){const se=S.sess,ns=shots().length,tr=trialTotal(),c=val-se.startCounter,d=c-(ns+tr);
+  return `<div class="cmp"><span>${L('ช็อตผลิตใน Form 1','Production shots on Form 1')}</span><b>${ns}</b><span>+ ${L('ช็อตทดลอง','Trial shots')}</span><b>${tr}</b><span>= ${L('รวม','Total')}</span><b>${ns+tr}</b><span>${L('ตัวนับเพิ่มขึ้น','Counter increase')} (${val} − ${se.startCounter})</span><b>${c}</b></div>
+   <p class="diff ${d===0?'ok':''}">${d===0?'✓ '+L('ตรงกัน','Counter and records match'):L('ไม่ตรงกัน '+(d>0?'+':'')+d+' ช็อต — แจ้งตรวจสอบ ไม่มีการแก้ตัวเลขใดๆ','Mismatch of '+(d>0?'+':'')+d+' shots — flagged for investigation. Neither number is changed.')}</p>`}
+
+let chg=null;
+function changeSheet(){chg={what:null};openSheet(hd('เปลี่ยนอะไร?','What is changing?')+`<p class="muted">${L('ปิดชุดปัจจุบันและเริ่ม Form 1 / Form 2 ใหม่','Closes this session and starts a new Form 1 and Form 2. Records are kept.')}</p>
+  <div class="pickl"><button class="btn" data-a="chgw" data-v="shift">${L('เปลี่ยนกะ','Change shift')}</button><button class="btn" data-a="chgw" data-v="mould">${L('เปลี่ยนแม่พิมพ์','Change mould')}</button><button class="btn" data-a="chgw" data-v="machine">${L('เปลี่ยนเครื่อง','Change machine')}</button></div>`)}
+function summary(endVal){const sh=shots(),c=(r,s,v)=>sh.filter(x=>x[s].r===v).length;
+  return {gRR:c(0,'rr','O'),gRL:c(0,'rl','O'),xRR:c(0,'rr','X'),xRL:c(0,'rl','X'),n:sh.length,setups:S.ev.filter(e=>e.type==='setup').length,trial:trialTotal(),cnt:endVal-S.sess.startCounter}}
+function changeStep2(){openSheet(hd('ปิดชุดการผลิต','Close current session')+`<label class="field"><span>${L('ตัวนับช็อตเครื่องตอนปิด','Machine counter — end reading')}</span><input id="ce" inputmode="numeric"></label><div id="sum"></div>
+  <button class="btn primary save" data-a="chgdo">${L('ปิดและเริ่มชุดใหม่','Close and start new session')}</button>`)}
+
+/* I2c production sign-in (plan §7): the receiver checks the PIN and issues a shift token. The PIN is never stored.
+   busy / retry / timeout / network errors are retried by the transport and never count as a wrong PIN. */
+function prodLogin(){if(signinBusy)return;const id=$('#eid').value.trim(),p=$('#pin').value,show=h=>{const e=$('#lerr');if(e){e.hidden=false;e.innerHTML=h}};
+  const bad=L('รหัสหรือ PIN ไม่ถูกต้อง','Employee ID or PIN is incorrect');
+  if(!/^[A-Za-z0-9]{1,20}$/.test(id)||!/^\d{4,12}$/.test(p)){show(bad);return}
+  signinBusy=true;show(L('กำลังเข้าสู่ระบบ…','Signing in…'));
+  TFPTransport.signin(id,p).then(async r=>{
+    if(r.state==='ok'&&r.token.op===id){const t=r.token,rec={id:t.id,secret:t.secret,op:t.op,recordFrom:t.recordFrom,recordUntil:t.recordUntil,submitUntil:t.submitUntil,signedInAt:Date.now(),offsetAtSignin:devOffset()};
+      const before={list:TOKS.list.slice(),cur:TOKS.cur};TOKS.list.push(rec);TOKS.cur=rec.id;
+      try{await saveTokens()}catch(err){TOKS=before;signinBusy=false;show(L('บันทึกการเข้าสู่ระบบลงเครื่องไม่สำเร็จ','Could not save the sign-in on this device'));return}
+      TOKENS[rec.id]=rec.secret;if(deviceProblem==='unauthorised')deviceProblem=null;signinBusy=false;
+      S.user=id;view=S.sess?(S.sess.by===id?'shot':'blocked'):'setup';lastMsg='';persist();render();sync('signin');return}
+    signinBusy=false;const pin=$('#pin');
+    if(r.state==='failed'||r.state==='ok'){if(pin)pin.value='';show(bad)}
+    else if(r.state==='locked'){if(pin)pin.value='';const m=Math.max(1,Math.ceil((r.retryAfterS||0)/60));show(L('ล็อกชั่วคราว — ลองอีกครั้งใน '+m+' นาที','Sign-in is locked for now. Try again in '+m+' min.'))}
+    else if(r.state==='unauthorised')show(L('เครื่องนี้ยังไม่ได้ลงทะเบียนหรือถูกปิดใช้งาน — แจ้งผู้ดูแลระบบ','This device is not registered or has been deactivated. Tell the administrator.'));
+    else if(r.state==='offline')show(L('ไม่มีการเชื่อมต่อ — ใช้กระดาษ Form 1 / Form 2','No connection to the server. Use paper Form 1 / Form 2.'));
+    else show(L('เซิร์ฟเวอร์ไม่ว่าง — ลองอีกครั้งในอีกสักครู่','Server busy. Try again in a minute.'))})}
+
+function act(a,el){
+  if(a==='login'&&PROD){prodLogin()}
+  else if(a==='login'){const id=$('#eid').value.trim(),p=$('#pin').value;if(USERS[id]&&USERS[id].pin===p){S.user=id;view=S.sess?(S.sess.by===id?'shot':'blocked'):'setup';persist();render()}else{const e=$('#lerr');e.hidden=false;e.innerHTML=L('รหัสหรือ PIN ไม่ถูกต้อง','Employee ID or PIN is incorrect')}}
+  else if(a==='inuse'){const m=mach(el.dataset.v),e=$('#iuerr');e.hidden=false;e.innerHTML=L('เครื่อง '+esc(m.id)+' มีผู้ใช้งานอยู่ ('+esc(m.inUse)+') — ผู้ดูแลระบบเท่านั้นที่ปลดเครื่องได้','Machine '+esc(m.id)+' is in use ('+esc(m.inUse)+'). Only an Admin can release it.')}
+  else if(a==='logoutask'){const se=S.sess,p=pending(),act=activeSetup(),dirty=draft.rr.r!=='O'||draft.rl.r!=='O';
+    openSheet(hd('ออกจากระบบ?','Sign out?','อยู่ต่อ','Stay')+`<ul class="facts">
+     <li>${L('ชุดการผลิตบน '+esc(se.machine)+' ยังเปิดอยู่ และเครื่องยังเป็นของคุณ','Your session on '+esc(se.machine)+' stays open and the machine stays assigned to you.')}</li>
+     <li>${L('ผู้อื่นบันทึกบนเครื่องนี้ไม่ได้ จนกว่าคุณเข้าสู่ระบบอีกครั้ง หรือผู้ดูแลระบบปลดเครื่อง','No one else can record on this machine until you sign in again or an Admin releases it.')}</li>
+     ${p?`<li class="warnli">${L('รายการรอส่ง '+p+' รายการ ยังเก็บอยู่ในเครื่องนี้ ไม่ถูกลบ','You have '+p+(p===1?' entry':' entries')+' waiting to sync. They stay saved on this device and are not deleted.')}</li>`:''}
+     ${act?`<li class="warnli">${L('การตั้งเครื่อง ▲ ยังดำเนินอยู่ (ตั้งแต่ '+hm(act.t)+') และจะยังเปิดอยู่','A ▲ setup is still in progress (since '+hm(act.t)+'). It stays open.')}</li>`:''}
+     ${dirty?`<li class="warnli">${L('ช็อตที่เลือกไว้แต่ยังไม่บันทึกจะถูกล้าง','The shot you selected but have not saved will be cleared.')}</li>`:''}
+     <li>${L('ตัวนับเครื่องและข้อมูลการผลิตไม่ถูกเปลี่ยนแปลง','Machine counter and production records are not changed.')}</li></ul>
+    <div class="row2" style="margin-top:16px"><button class="btn" data-a="close">${L('อยู่ต่อ','Stay signed in')}</button><button class="btn primary" data-a="logout">${L('ออกจากระบบ','Sign out')}</button></div>`)}
+  else if(a==='logout'){closeSheet();if(PROD&&TOKS.cur){TOKS.cur=null;saveTokens().catch(()=>{})}S.user=null;draft={rr:{r:'O'},rl:{r:'O'}};lastMsg='';view='login';persist();render()}
+  else if(a==='pick'){S.next=S.next||{machine:'1200T',mould:'M-5810',shift:'s1',counter:'',changed:null};S.next.counter=$('#sc').value;S.next[el.dataset.k]=el.dataset.v;render()}
+  else if(a==='start'){const g=guard();if(g){const e=$('#serr');e.hidden=false;e.innerHTML=guardMsg(g);return}const v=$('#sc').value.trim();if(!/^\d+$/.test(v)){const e=$('#serr');e.hidden=false;e.innerHTML=L('กรุณาใส่ตัวนับช็อตเครื่อง','Enter the machine counter reading');return}
+    const n=S.next||{machine:'1200T',mould:'M-5810',shift:'s1'};if(!n.machine||!n.mould){const e=$('#serr');e.hidden=false;e.innerHTML=L('กรุณาเลือกเครื่องและแม่พิมพ์','Select the machine and the mould');return}S.sess={id:uid(),by:S.user,dept:mach(n.machine).dept,machine:n.machine,mould:n.mould,shift:n.shift,startCounter:+v,startedAt:Date.now(),v:1,st:'pending',...tokOf()};archiveSession();S.counters=[{t:Date.now(),val:+v,kind:'start',v:1,st:'pending',...tokOf()}];S.next=null;view='shot';lastMsg='';persist();render();if(PROD)sync('save')}
+  else if(a==='mark'){const s=el.dataset.s;if(el.dataset.v==='O'){draft[s]={r:'O'};render()}else{const prev=draft[s];draft[s]={r:'X'};render();defSheet(draft,s,prev)}}
+  else if(a==='def'){defSheet(draft,el.dataset.s,{...draft[el.dataset.s]})}
+  else if(a==='defpick'){const v=el.dataset.v,t=defTarget;if(v==='other'){t.obj[t.side]={r:'X',d:'other',o:t.obj[t.side].o||''};$('#oth').hidden=false;document.querySelectorAll('.dgrid .btn').forEach(b=>b.classList.toggle('sel',b===el));$('#othtxt').focus();return}
+    t.obj[t.side]={r:'X',d:v};closeSheet();render()}
+  else if(a==='othok'){const t=defTarget,o=$('#othtxt').value.trim();if(!o){$('#othtxt').focus();return}t.obj[t.side]={r:'X',d:'other',o};closeSheet();render()}
+  else if(a==='defcancel'){const t=defTarget;t.obj[t.side]=t.revert&&t.revert.d?t.revert:{r:'O'};closeSheet();render()}
+  else if(a==='save'){if(activeSetup())return;{const g=guard();if(g){lastMsg=guardMsg(g);render();return}}if(!['rr','rl'].every(s=>draft[s].r==='O'||draft[s].d))return;const e=stamp({id:uid(),type:'shot',t:Date.now(),rr:draft.rr,rl:draft.rl,by:S.user,st:'pending',edits:[]});S.ev.push(e);
+    const n=numbered().find(x=>x.id===e.id).n,tok=++saveTok,okMsg='✓ '+L('บันทึกช็อต #'+n+' แล้ว ('+hm(e.t)+')','Shot #'+n+' saved on this device');
+    lastMsg=L('กำลังบันทึกช็อต #'+n+'…','Saving shot #'+n+'…');draft={rr:{r:'O'},rl:{r:'O'}};render();
+    persist().then(ok=>{if(tok===saveTok)lastMsg=ok?okMsg:'⚠ '+L('ช็อต #'+n+' ยังไม่ได้บันทึกลงเครื่อง','Shot #'+n+' not yet saved on this device');render();if(ok)sync('save')})}
+  else if(a==='setup'){if(activeSetup())return;{const g=guard();if(g){lastMsg=guardMsg(g);render();return}}openSheet(hd('บันทึกการตั้งเครื่อง','Record a setup event')+`<p>${L('ฝ่ายซ่อมบำรุงเป็นผู้ตั้งเครื่อง คุณบันทึกเวลาเริ่มและเวลาจบ ตั้งเครื่องได้หลายครั้งในหนึ่งชุด ระหว่างตั้งเครื่องจะหยุดบันทึก O / X','Maintenance does the setup. You record when it starts and ends. A session can have several setups. O / X recording pauses during setup.')}</p>
+    <button class="btn primary save" data-a="startsetup">▲ ${L('เริ่มตั้งเครื่องตอนนี้ ('+hm(Date.now())+')','Setup starts now')}</button>`)}
+  else if(a==='startsetup'){{const g=guard();if(g){closeSheet();lastMsg=guardMsg(g);render();return}}S.ev.push(stamp({id:uid(),type:'setup',t:Date.now(),end:null,by:S.user,st:'pending'}));closeSheet();persist();render();sync()}
+  else if(a==='endsetup'){const e=activeSetup();if(!e)return;openSheet(hd('จบการตั้งเครื่อง','End setup')+`<p>${L('ตั้งเครื่องตั้งแต่ '+hm(e.t)+' ถึง '+hm(Date.now()),'Setup from '+hm(e.t)+' to '+hm(Date.now()))}</p>
+    <label class="field"><span>${L('จำนวนช็อตทดลองของการตั้งเครื่องครั้งนี้','Trial shots during this setup')}</span><input id="trial" inputmode="numeric"></label>
+    <p id="terr" class="diff" hidden></p><button class="btn primary save" data-a="endsetupok">${L('บันทึกและจบการตั้งเครื่อง','Save and end setup')}</button>`);$('#trial').focus()}
+  else if(a==='endsetupok'){const e=activeSetup(),v=$('#trial').value.trim();if(!/^\d+$/.test(v)){const x=$('#terr');x.hidden=false;x.innerHTML=L('ใส่จำนวนช็อตทดลอง (0 ถ้าไม่มี)','Enter the number of trial shots (0 if none)');return}
+    if(e){e.end=Date.now();e.trial=+v;e.st='pending';e.v=(e.v||1)+1;endTok(e)}closeSheet();persist();render();sync()}
+  else if(a==='counter'){counterSheet()}
+  else if(a==='csave'){const v=$('#cr').value.trim();if(!/^\d+$/.test(v)){$('#cr').focus();return}{const g=guard();if(g){$('#cmpres').innerHTML=`<p class="diff">${guardMsg(g)}</p>`;return}}S.counters.push({t:Date.now(),val:+v,kind:'check',v:1,st:'pending',...tokOf()});persist();if(PROD)sync('save');$('#cmpres').innerHTML=compareHtml(+v);el.outerHTML=`<button class="btn save" data-a="close">${L('เสร็จ','Done')}</button>`}
+  else if(a==='change'){changeSheet()}
+  else if(a==='chgw'){chg.what=el.dataset.v;changeStep2()}
+  else if(a==='chgdo'){const v=$('#ce').value.trim();if(!/^\d+$/.test(v)||+v<S.sess.startCounter){$('#ce').focus();return}
+    const sm=summary(+v);if(!el.dataset.ok){$('#sum').innerHTML=`<div class="cmp"><span>${L('ช็อตใน Form 1','Shots on Form 1')}</span><b>${sm.n}</b><span>RR ${L('ดี / เสีย','good / defect')}</span><b>${sm.gRR} / ${sm.xRR}</b><span>RL ${L('ดี / เสีย','good / defect')}</span><b>${sm.gRL} / ${sm.xRL}</b><span>▲ ${L('ตั้งเครื่อง','Setup events')}</span><b>${sm.setups}</b></div>`+compareHtml(+v);el.dataset.ok=1;el.innerHTML=L('ยืนยันปิดชุดนี้','Confirm and close session');return}
+    S.closed.push(endTok({...S.sess,endCounter:+v,closedAt:Date.now(),summary:sm,v:(S.sess.v||1)+1,st:'pending',attempts:0,counters:[...S.counters,{t:Date.now(),val:+v,kind:'end',v:1,st:'pending',...tokOf()}]}));archiveSession();const s=S.sess;
+    S.next={machine:chg.what==='machine'?null:s.machine,mould:chg.what==='mould'?null:s.mould,shift:chg.what==='shift'?(s.shift==='s1'?'s2':'s1'):s.shift,counter:'',prevEnd:{machine:s.machine,val:+v},changed:chg.what};
+    S.sess=null;closeSheet();view='setup';persist();render();if(PROD)sync('save')}
+  else if(a==='close'||a==='scrim'){closeSheet()}
+  else if(a==='form1'){f1Sid=S.sess?S.sess.id:null;view='form1';render();scrollTo(0,0)}
+  else if(a==='f1close'){view=S.sess&&S.sess.by===S.user?'shot':'setup';render()}
+  else if(a==='f1view'){f1SetView(el.dataset.v);render()}
+  else if(a==='f1sess'){f1Sid=el.dataset.v;render()}
+  else if(a==='theme'){const v=el.dataset.v;if(v!=='light'&&v!=='dark')return;applyTheme(v);try{localStorage.setItem(THEME_KEY,v)}catch(e){}}
+  else if(a==='online'){online=!online;render();sync('connection')}
+  else if(a==='lang'){S.thOnly=!S.thOnly;persist();render()}
+  else if(a==='held'){heldSheet()}
+  else if(a==='heldretry'){heldTargets().forEach(t=>{t.obj.st='pending';t.obj.attempts=0;delete t.obj.heldAt});closeSheet();persist();render();sync('held retry')}
+  else if(a==='heldexport'){const lines=heldTargets().map(t=>JSON.stringify({kind:t.kind,key:t.key,v:t.rec.v||1,shift:t.rec.tok||null,shiftEnd:t.rec.tokEnd||null,data:syncData(t.rec),device:DEVICE?DEVICE.id:null,reason:t.rec.lastError||'',heldAt:t.rec.heldAt||null}));
+    const u=URL.createObjectURL(new Blob([lines.join('\n')+'\n'],{type:'text/plain'})),x=document.createElement('a');x.href=u;x.download=`held_${DEVICE?DEVICE.id:'prototype'}_${new Date().toISOString().replace(/[:.]/g,'-')}.txt`;document.body.appendChild(x);x.click();x.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}
+  else if(a==='heldresolve'){const want=new Set($('#hres').value.split(/\s+/).filter(Boolean));let n=0;const now=Date.now();
+    heldTargets().forEach(t=>{if(want.has(t.key+'@'+(t.rec.v||1))){t.obj.st='synced';t.obj.syncedV=t.rec.v||1;t.obj.resolvedBy='admin-import';t.obj.resolvedAt=now;n++}});
+    persist();render();if(heldTargets().length)heldSheet();else closeSheet();const m=$('#hmsg');if(m)m.innerHTML=L(n+' รายการทำเครื่องหมายแล้ว',n+' record(s) marked resolved');else lastMsg=n+' record(s) marked resolved'}
+  else if(a==='resign'){view='login';render()}
+  else if(a==='devretry'){deviceProblem=null;render();sync('device retry')}
+  else if(a==='devclose'){devMsg='';history.replaceState(null,'',location.pathname+location.search);view=S.user?(S.sess?(S.sess.by===S.user?'shot':'blocked'):'setup'):'login';render()}
+  else if(a==='devsave'){const idv=$('#did').value.trim(),url=$('#durl').value.trim();
+    if(!/^[A-Za-z0-9-]{1,40}$/.test(idv)){devMsg='Device ID: letters, digits and - only (max 40).';render();return}
+    if(!/^https:\/\/\S+$/.test(url)&&!(window.TFP_TEST&&TFP_TEST.allowHttpReceiver&&/^http:\/\/\S+$/.test(url))){devMsg='Receiver address must start with https://';render();return}
+    const key=[...crypto.getRandomValues(new Uint8Array(32))].map(x=>x.toString(16).padStart(2,'0')).join('');
+    TFPStore.write({meta:[{key:'device',id:idv,token:key,url,createdAt:Date.now()}]}).then(()=>{devMsg='';location.reload()},e=>{devMsg='Could not save: '+(e&&e.message||e);render()})}
+  else if(a==='devurl'){const url=$('#durl').value.trim();if(!/^https:\/\/\S+$/.test(url)&&!(window.TFP_TEST&&TFP_TEST.allowHttpReceiver&&/^http:\/\/\S+$/.test(url))){devMsg='Receiver address must start with https://';render();return}
+    TFPStore.write({meta:[{...DEVICE,url}]}).then(()=>location.reload())}
+  else if(a==='devcheck'){devMsg='Checking…';render();TFPTransport.checkRegistration().then(r=>{devMsg='Registration: '+r.state+(r.detail?' ('+r.detail+')':'');render()})}
+  else if(a==='reset'){if(PROD)return;try{localStorage.removeItem(TFPTransport.SERVER_KEY)}catch(e){}clearTimeout(retryTimer);failStreak=0;ready=false;render();TFPStore.clearAll().then(()=>{S=sample();S.user=null;lastSaved.clear();ready=true;view='login';draft={rr:{r:'O'},rl:{r:'O'}};lastMsg='';closeSheet();persist();render()},err=>{fatal=err;render()})}
+  else if(a==='retrysave'){persist().then(ok=>{if(ok&&lastMsg.startsWith('⚠'))lastMsg='';render();if(ok)sync()})}
+  else if(a==='reload'){location.reload()}
+}
+document.addEventListener('click',ev=>{const el=ev.target.closest('[data-a]');if(!el)return;if(!ready&&el.dataset.a!=='reload')return;if(el.dataset.a==='scrim'&&ev.target!==el)return;act(el.dataset.a,el)});
+document.addEventListener('input',ev=>{if(ev.target.id==='ce'||ev.target.id==='cr'){const b=document.querySelector('[data-a="chgdo"]');if(b){delete b.dataset.ok;b.innerHTML=L('ปิดและเริ่มชุดใหม่','Close and start new session');$('#sum').innerHTML=''}}});
+document.addEventListener('keydown',ev=>{if(!ready)return;if(ev.key==='Escape'&&$('#sheet').innerHTML)closeSheet();if(ev.key==='Enter'&&view==='login')act('login')});
+setInterval(()=>{if(ready&&view==='shot'&&!$('#sheet').innerHTML)render()},30000);
+setInterval(()=>{if(ready&&PROD&&holdPastDeadline()){persist();render()}},(TT().deadlineCheckMs||60000));
+let readyResolve;window.TFP_READY=new Promise(r=>readyResolve=r);
+Object.assign(window.TFP_TEST,{ready:false,state:()=>JSON.parse(JSON.stringify(S)),flush:()=>writeChain.then(()=>!storageErr),
+  patch:o=>{Object.assign(S,o);return persist()},syncInfo:()=>({failStreak,busy:syncBusy,nextRetryMs:TT().nextRetryMs??null,log:syncLog.slice(),failed:syncFailed(),warn:syncWarn()}),storageError:()=>storageErr?String(storageErr.message||storageErr):null,fatal:()=>fatal?String(fatal.message||fatal):null,
+  device:()=>DEVICE?{id:DEVICE.id,url:DEVICE.url,prod:PROD}:null,setTokens:m=>{TOKENS=Object.assign({},m)},deviceProblem:()=>deviceProblem,
+  tokens:()=>({cur:TOKS.cur,list:TOKS.list.map(({secret,...t})=>({...t,hasSecret:!!secret}))}),guard:()=>guard(),
+  clock:()=>({...clockState(),offsetMs:devOffset(),known:CLOCK.known}),deadlineSoon:()=>deadlineSoon()});
+(async function init(){
+  render();
+  try{
+    if(window.TFP_TEST_OPEN_DELAY)await new Promise(r=>setTimeout(r,window.TFP_TEST_OPEN_DELAY));
+    await TFPStore.open();
+    window.TFP_TEST.migration=await TFPStore.migrate();
+    const d=await TFPStore.loadAll();
+    if(d.meta.device&&d.meta.device.token){DEVICE=d.meta.device;PROD=true;
+      TOKENS=((d.meta.tokens&&d.meta.tokens.list)||[]).reduce((m,x)=>(x&&x.id&&x.secret&&(m[x.id]=x.secret),m),{});
+      TOKS={list:((d.meta.tokens&&d.meta.tokens.list)||[]).filter(x=>x&&x.id),cur:(d.meta.tokens&&d.meta.tokens.cur)||null};
+      if(d.meta.clock&&typeof d.meta.clock.offset==='number')CLOCK={offset:d.meta.clock.offset,known:true};
+      window.TFPTransport=TFPTransportGAS.create({url:DEVICE.url,device:DEVICE.id,token:DEVICE.token,secrets:()=>TOKENS,onServerTime});
+      fingerprint(DEVICE.token).then(f=>{devFp=f;if(view==='device')render()})}
+    if(!d.sessions.length&&!d.entries.length&&!d.meta.state){S=(PROD||location.hash==='#setup')?empty():sample();ready=true;if(!(await persist()))throw storageErr||new Error('Could not save to device storage')}
+    else{S=fromRecords(d);markAllSaved();ready=true}
+    view=S.user?(S.sess?(S.sess.by===S.user?'shot':'blocked'):'setup'):'login';if(location.hash==='#setup')view='device';
+    if(PROD)await pruneSecrets();
+    window.TFP_TEST.ready=true;render();readyResolve(true);
+    TFPStore.requestPersistence().then(r=>{window.TFP_TEST.persistence=r});
+    if(!retryTimer)retryTimer=setTimeout(()=>{retryTimer=null;sync('open')},RETRY_MS[0]*(TT().retryScale||1));
+  }catch(err){ready=false;fatal=err;render();readyResolve(false)}
+})();
+}
+</script>
+<script>/* I3a: network-first service worker (hosting/sw.js). Registered only on https or this computer. */
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='127.0.0.1'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('../sw.js',{scope:'../',updateViaCache:'none'}).catch(()=>{}));</script>
+</body>
+</html>
