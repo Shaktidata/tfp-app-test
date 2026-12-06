@@ -4,7 +4,7 @@
   "short_name": "TFP TEST",
   "description": "TEST environment — sample data only. TFP machine production recording (Form 1).",
   "lang": "th",
-  "start_url": "./prototype/operator_prototype.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#F4F5F7",

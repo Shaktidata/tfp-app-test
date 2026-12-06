@@ -2,5 +2,14 @@
 <html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow"><title>TEST · TFP</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>location.replace('prototype/operator_prototype.html'+location.hash)</script></head>
+<script>/* I3a start page (TEST hosting). Opens the app; on a browser or home-screen app that has no registered device yet
+   it opens device setup (#setup) instead. Read-only: it only looks for the app's saved device record and never
+   creates, changes or deletes storage. An iPhone home-screen app has storage separate from Safari, so it starts here. */
+(async()=>{const APP='prototype/operator_prototype.html';let setup=false;
+try{if(!location.hash&&indexedDB.databases){const l=await indexedDB.databases();
+ if(!l.some(d=>d.name==='tfp-production'))setup=true;
+ else{const db=await new Promise((ok,no)=>{const q=indexedDB.open('tfp-production');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+  try{if(db.objectStoreNames.contains('meta')){const r=await new Promise(ok=>{const g=db.transaction('meta','readonly').objectStore('meta').get('device');g.onsuccess=()=>ok(g.result);g.onerror=()=>ok(null)});setup=!(r&&r.token)}}
+  finally{db.close()}}}}catch(e){}
+location.replace(APP+(location.hash||(setup?'#setup':'')))})()</script></head>
 <body><p><a href="prototype/operator_prototype.html">TFP TEST — open the app</a></p></body></html>
